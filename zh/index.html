@@ -1,0 +1,1703 @@
+<!doctype html>
+<html lang="zh-Hans" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123026">
+<meta name="color-scheme" content="light">
+<title>1 分钟高尔夫自查 — 柳忠庆博士</title>
+<meta name="description" content="1 分钟高尔夫自查：12 题易普症档案与四阶段 5 球挥杆检查，支持 简体中文 · 한국어 · English。柳忠庆博士的教育与参考用自查工具。">
+<meta property="og:title" content="1 分钟高尔夫自查 — 柳忠庆博士">
+<meta property="og:description" content="12 题易普症档案与四阶段 5 球挥杆检查，1 分钟完成。简体中文 · 한국어 · English。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23123026'/%3E%3Ccircle cx='32' cy='44' r='8' fill='%23FAF7F0'/%3E%3Cpath d='M32 44V13l17 6-17 6' fill='%23B8954E'/%3E%3C/svg%3E">
+<style>
+/*
+  A LOOK OF ITS OWN — three things this page could be:
+  1. An ivory clubhouse scorecard slipped into a forest-green leather holder — paper, hairlines, one gold rule.
+  2. A putting green under a single amber lamp at night — dark turf, one pool of light.
+  3. A dark-green enamel station board with cream lettering and brass numerals.
+  CHOSEN: 1, the ivory field card.
+  GROUND: deep forest (#123026). The card is warm ivory (#FAF7F0) with an antique gold hairline (#B8954E);
+  the text is deep charcoal (#1C1F1D). The card sits in one column like a printed scorecard on the phone and
+  widens into the same card on a desktop — never a dashboard. Bodoni Moda numerals and Hahmlet headings for
+  the display voice, Pretendard for reading. Nothing loads from outside.
+*/
+
+:root {
+  --forest: #123026;
+  --forest-2: #0C231C;
+  --forest-3: #1B4A3A;
+  --ivory: #FAF7F0;
+  --ivory-2: #F3EEE2;
+  --paper: #FFFCF5;
+  --gold: #B8954E;
+  --gold-2: #D9BD82;
+  --gold-ink: #7C5E27;
+  --charcoal: #1C1F1D;
+  --muted: #55615A;
+  --rule: rgba(18, 48, 38, 0.14);
+  --rule-strong: rgba(18, 48, 38, 0.30);
+  --font-display: "Bodoni Moda", "Hahmlet", "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, "Times New Roman", serif;
+  --font-body: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--charcoal);
+  line-height: 1.55;
+  background-color: var(--forest);
+  background-image:
+    radial-gradient(900px 520px at 88% -10%, rgba(184, 149, 78, 0.12), transparent 62%),
+    radial-gradient(760px 520px at 0% 105%, rgba(27, 74, 58, 0.6), transparent 62%),
+    linear-gradient(180deg, #123026 0%, #0C231C 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { background: rgba(184, 149, 78, 0.35); }
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid #1B6B4F; outline-offset: 2px; border-radius: 6px; }
+.top :focus-visible { outline-color: #E2C98E; }
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* ---------- header on the forest ---------- */
+.top {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand { min-width: 0; }
+.wordmark {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  letter-spacing: 0.18em;
+  line-height: 1.3;
+  color: var(--gold-2);
+  white-space: nowrap;
+}
+.cred {
+  display: none;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: rgba(250, 247, 240, 0.62);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.lang {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 0;
+  border: 1px solid rgba(214, 184, 119, 0.42);
+  border-radius: 999px;
+  padding: 3px;
+  background: rgba(12, 35, 28, 0.45);
+}
+.lang button {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: rgba(250, 247, 240, 0.82);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.lang button[aria-pressed="true"] { background: var(--ivory); color: var(--forest); }
+.lang button:hover:not([aria-pressed="true"]) { color: var(--ivory); }
+
+/* ---------- stage & sheet ---------- */
+.stage {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 14px 8px;
+}
+.screen[hidden] { display: none !important; }
+.sheet {
+  position: relative;
+  background: var(--ivory);
+  color: var(--charcoal);
+  border-radius: 22px;
+  padding: clamp(24px, 5.6vw, 42px);
+  padding-bottom: clamp(28px, 5.6vw, 44px);
+  box-shadow: 0 28px 70px -32px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(184, 149, 78, 0.42);
+  border-radius: 15px;
+  pointer-events: none;
+}
+.sheet > * { position: relative; z-index: 1; }
+
+/* ---------- home ---------- */
+h1.home-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(32px, 7.4vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  color: var(--forest);
+  margin: 0 0 14px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.lead {
+  font-size: 16px;
+  line-height: 1.75;
+  color: #33403A;
+  margin: 0 0 26px;
+  max-width: 58ch;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.tracks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.track {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 22px 20px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: rgba(18, 48, 38, 0.035);
+  border: 1px solid var(--rule-strong);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+}
+.track:hover { border-color: var(--gold); background: rgba(184, 149, 78, 0.09); }
+.track:active { transform: scale(0.992); }
+.track-no {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  color: var(--gold-ink);
+  line-height: 1;
+}
+.track-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(22px, 4.9vw, 27px);
+  line-height: 1.18;
+  color: var(--forest);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.track-meta { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 0.01em; }
+.track-desc { font-size: 14.5px; line-height: 1.68; color: #36433D; word-break: keep-all; overflow-wrap: anywhere; }
+.track-cta {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--forest);
+}
+.track-cta span { transition: transform 0.18s ease; }
+.track:hover .track-cta span { transform: translateX(3px); }
+
+.last { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.sec-label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-ink);
+  letter-spacing: 0.02em;
+  margin: 0 0 6px;
+}
+.last-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 9px 0;
+  font-size: 14px;
+  border-bottom: 1px dashed var(--rule);
+}
+.last-row:last-of-type { border-bottom: 0; }
+.last-track { color: var(--muted); font-weight: 700; }
+.last-val { color: var(--charcoal); text-align: right; }
+.last-none { font-size: 14px; color: var(--muted); margin: 4px 0 8px; }
+
+.fine { font-size: 12.5px; line-height: 1.6; color: var(--muted); margin: 6px 0 0; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ---------- shared quiz chrome ---------- */
+.quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.count {
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.05em;
+  color: var(--gold-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(18, 48, 38, 0.12);
+  margin: 8px 0 20px;
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--forest);
+  transition: width 0.25s ease;
+}
+.quiz-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(24px, 5.2vw, 31px);
+  line-height: 1.15;
+  color: var(--forest);
+  margin: 0 0 4px;
+}
+.quiz-sub { font-size: 13.5px; color: var(--muted); margin: 0 0 22px; letter-spacing: 0.01em; }
+
+.linkbtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 4px;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--gold-ink);
+  cursor: pointer;
+  text-decoration: none;
+}
+.linkbtn:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.btn:active { transform: scale(0.985); }
+.btn.solid { background: var(--forest); color: var(--ivory); border-color: var(--forest); }
+.btn.solid:hover { background: var(--forest-3); }
+.btn.gold { background: var(--gold); color: #15201B; border-color: var(--gold); }
+.btn.gold:hover { background: #C9A65F; }
+.btn.ghost { background: transparent; color: var(--forest); border-color: var(--rule-strong); }
+.btn.ghost:hover { border-color: var(--forest); }
+.btn:disabled { opacity: 0.38; cursor: default; transform: none; }
+
+/* ---------- Track A quiz ---------- */
+.qcard { border-top: 1px solid var(--rule); padding-top: 18px; margin: 0 0 14px; }
+.domain-chip {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--forest);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  padding: 5px 11px;
+  margin-bottom: 14px;
+  background: rgba(18, 48, 38, 0.04);
+  letter-spacing: 0.01em;
+}
+.qtext {
+  font-size: clamp(20px, 4.8vw, 24px);
+  line-height: 1.48;
+  font-weight: 600;
+  color: var(--charcoal);
+  margin: 0;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.prompt { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+.options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0 0 20px; }
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 58px;
+  padding: 12px 15px;
+  text-align: left;
+  font: inherit;
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--charcoal);
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease, color 0.15s ease;
+}
+.opt:hover { border-color: var(--forest); background: #fff; }
+.opt:active { transform: scale(0.995); }
+.opt.is-on { border-color: var(--forest); background: var(--forest); color: var(--ivory); }
+.opt-num {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--rule-strong);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1;
+  color: var(--forest);
+}
+.opt.is-on .opt-num { border-color: var(--gold-2); color: var(--gold-2); }
+.opt-label { flex: 1; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+
+.quiz-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+.quiz-foot .foot-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+/* ---------- result common ---------- */
+.result-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+.r-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(28px, 6.2vw, 39px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--forest);
+  margin: 2px 0 4px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.r-sub { font-size: 13.5px; color: var(--muted); margin: 0 0 20px; }
+.lbl { font-size: 12.5px; font-weight: 700; color: var(--gold-ink); letter-spacing: 0.02em; margin: 0 0 4px; }
+
+.h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(22px, 4.9vw, 27px);
+  line-height: 1.2;
+  color: var(--forest);
+  margin: 28px 0 8px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.compare {
+  background: var(--ivory-2);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 12px 12px 0;
+  padding: 13px 15px;
+  font-size: 14px;
+  line-height: 1.62;
+  color: #2A3631;
+  margin: 18px 0 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.compare strong { color: var(--forest); margin-right: 6px; }
+
+.share { margin: 20px 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.share-more { width: 100%; }
+.share-more summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--gold-ink);
+  cursor: pointer;
+}
+.share-more pre {
+  -webkit-user-select: text;
+  user-select: text;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--charcoal);
+  background: var(--ivory-2);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 13px 14px;
+  margin: 0 0 4px;
+  overflow-x: auto;
+}
+
+.ctas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 26px 0 0; }
+.cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 54px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.cta-free { background: var(--forest); color: var(--ivory); border: 1px solid var(--forest); padding: 18px; transition: background 0.15s ease; }
+.cta-free:hover { background: var(--forest-3); }
+.cta-sub { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; opacity: 0.72; }
+.cta-paid {
+  display: block;
+  text-align: left;
+  background: var(--ivory-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: 16px;
+  padding: 20px 20px 18px;
+}
+.cta-paid .cp-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--forest);
+  margin: 0 0 6px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.cp-note { font-size: 13.5px; line-height: 1.65; color: #3A4741; margin: 0 0 14px; word-break: keep-all; overflow-wrap: anywhere; }
+.cta-paid .btn { width: 100%; }
+.cp-price { font-size: 13px; font-weight: 700; color: var(--gold-ink); letter-spacing: 0.01em; margin: 10px 0 0; text-align: center; }
+
+.safety { margin: 22px 0 0; border-top: 1px solid var(--rule); padding-top: 6px; }
+.safety summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--forest);
+  cursor: pointer;
+}
+.safety ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.65; color: #3A4741; }
+.safety li { margin: 0 0 4px; word-break: keep-all; overflow-wrap: anywhere; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 22px 0 0; }
+
+/* ---------- Track A result ---------- */
+.score-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center; margin: 8px 0 16px; }
+.bignum {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(84px, 22vw, 116px);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  color: var(--forest);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.outof {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 4.6vw, 26px);
+  letter-spacing: 0;
+  color: var(--muted);
+  margin-left: 8px;
+}
+.band-line { margin: 14px 0 6px; }
+.band-tag {
+  display: inline-block;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--gold-ink);
+}
+.band-state {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(19px, 4.4vw, 23px);
+  line-height: 1.35;
+  color: var(--forest);
+  margin: 0 0 8px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.band-path { font-size: 14px; line-height: 1.6; color: #3A4741; margin: 0; }
+.band-path span { display: inline-block; font-size: 12px; font-weight: 700; color: var(--gold-ink); margin-right: 6px; }
+
+.chart { text-align: center; }
+.radar { width: 100%; max-width: 272px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+.radar .rl { font-family: var(--font-display); font-size: 18px; fill: var(--forest); font-weight: 600; }
+.radar .rs { font-family: var(--font-body); font-size: 11px; fill: var(--gold-ink); font-weight: 700; }
+.chart-cap { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+
+.bars { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 4px 0 24px; }
+.drow { display: grid; grid-template-columns: 24px minmax(0, 1fr) 62px 46px; align-items: center; gap: 10px; }
+.dletter { font-family: var(--font-display); font-size: 22px; line-height: 1; color: var(--forest); }
+.dname { font-size: 13.5px; font-weight: 700; line-height: 1.3; color: var(--charcoal); min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.dname small { display: block; font-weight: 500; font-size: 11.5px; line-height: 1.4; color: var(--muted); margin-top: 2px; }
+.dbar { height: 8px; border-radius: 999px; background: rgba(18, 48, 38, 0.12); overflow: hidden; }
+.dbar > span { display: block; height: 100%; border-radius: 999px; background: var(--forest); }
+.dscore { font-family: var(--font-display); font-size: 19px; line-height: 1; color: var(--forest); text-align: right; font-variant-numeric: tabular-nums; }
+.dscore small { font-family: var(--font-body); font-size: 11px; color: var(--muted); margin-left: 1px; }
+
+.typepanel {
+  background: var(--forest);
+  color: var(--ivory);
+  border: 1px solid rgba(214, 184, 119, 0.38);
+  border-radius: 18px;
+  padding: 24px 22px;
+  margin: 0 0 8px;
+}
+.tp-label { font-size: 12px; font-weight: 700; color: var(--gold-2); letter-spacing: 0.02em; margin: 0 0 8px; word-break: keep-all; overflow-wrap: anywhere; }
+.tp-name { font-family: var(--font-display); font-weight: 600; font-size: clamp(26px, 5.8vw, 32px); line-height: 1.12; color: var(--ivory); margin: 0 0 8px; word-break: keep-all; overflow-wrap: anywhere; }
+.tp-trait { font-size: 15px; line-height: 1.65; color: rgba(250, 247, 240, 0.86); margin: 0 0 14px; word-break: keep-all; overflow-wrap: anywhere; }
+.tp-start { border-top: 1px solid rgba(214, 184, 119, 0.35); padding-top: 12px; margin: 0; font-size: 15px; line-height: 1.6; color: var(--ivory); word-break: keep-all; overflow-wrap: anywhere; }
+.tp-start span { display: block; font-size: 12px; font-weight: 700; color: var(--gold-2); margin-bottom: 4px; letter-spacing: 0.02em; }
+
+.r4 { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--rule-strong); }
+.r4 li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.r4n { font-family: var(--font-display); font-size: 17px; line-height: 1.35; color: var(--gold-ink); }
+.r4k { font-size: 11.5px; font-weight: 700; letter-spacing: 0.09em; color: var(--forest); margin: 0 0 3px; }
+.r4b { font-size: 14.5px; line-height: 1.55; color: var(--charcoal); margin: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.r4t { font-size: 12px; color: var(--muted); white-space: nowrap; padding-top: 16px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Track B quiz ---------- */
+.flight-grid {
+  display: grid;
+  grid-template-columns: minmax(52px, 0.72fr) repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-items: stretch;
+  margin: 14px 0 20px;
+}
+.fg-corner, .fg-col, .fg-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px 2px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.fg-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-width: 0;
+  min-height: 62px;
+  padding: 8px 5px;
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--charcoal);
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 12px;
+  cursor: pointer;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease, color 0.15s ease;
+}
+.fg-cell:hover { border-color: var(--forest); background: #fff; }
+.fg-cell:active { transform: scale(0.98); }
+.fg-cell.is-on { background: var(--forest); color: var(--ivory); border-color: var(--forest); }
+.strike-head { font-size: 12.5px; font-weight: 700; color: var(--gold-ink); letter-spacing: 0.01em; margin: 0 0 8px; word-break: keep-all; overflow-wrap: anywhere; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 20px; }
+.chips.col { flex-direction: column; align-items: stretch; margin-top: 14px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 15px;
+  text-align: center;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--charcoal);
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease, color 0.15s ease;
+}
+.chip:hover { border-color: var(--forest); }
+.chip:active { transform: scale(0.98); }
+.chip.is-on { background: var(--forest); color: var(--ivory); border-color: var(--forest); }
+.chip.wide { width: 100%; justify-content: flex-start; text-align: left; border-radius: 12px; padding: 12px 15px; }
+.bgroup { margin: 0 0 12px; }
+.bgroup-label { font-size: 12.5px; font-weight: 700; color: var(--gold-ink); margin: 0 0 6px; }
+
+/* ---------- Track B result ---------- */
+.pattern-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(30px, 7vw, 42px);
+  line-height: 1.1;
+  color: var(--forest);
+  margin: 0 0 8px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.read { font-size: 16px; line-height: 1.66; color: #2A3631; margin: 0 0 8px; word-break: keep-all; overflow-wrap: anywhere; }
+.def { margin: 2px 0 0; }
+
+.panel { background: var(--ivory-2); border: 1px solid var(--rule); border-radius: 16px; padding: 20px 18px; margin: 18px 0 0; }
+.panel-title { font-family: var(--font-display); font-weight: 600; font-size: 21px; line-height: 1.25; color: var(--forest); margin: 0 0 8px; }
+.priority { margin: 0 0 14px; padding: 0 0 0 22px; font-size: 14.5px; line-height: 1.6; color: #2A3631; }
+.priority li { margin: 0 0 6px; padding-left: 2px; word-break: keep-all; overflow-wrap: anywhere; }
+.priority li::marker { font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--gold-ink); }
+.picks-title { font-size: 12.5px; font-weight: 700; color: var(--gold-ink); letter-spacing: 0.02em; margin: 0 0 6px; }
+.pick-line { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; font-size: 14px; line-height: 1.55; margin: 0 0 4px; color: #2A3631; word-break: keep-all; overflow-wrap: anywhere; }
+.pick-line span { font-weight: 700; color: var(--forest); }
+
+.principles { list-style: none; margin: 10px 0 0; padding: 0; }
+.principles li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: #1F2B26;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.pnum { font-family: var(--font-display); font-size: 18px; line-height: 1.4; color: var(--gold-ink); }
+
+.drill {
+  background: var(--forest);
+  color: var(--ivory);
+  border: 1px solid rgba(214, 184, 119, 0.38);
+  border-radius: 18px;
+  padding: 24px 22px;
+  margin: 22px 0 0;
+}
+.drill-label { font-size: 12px; font-weight: 700; color: var(--gold-2); letter-spacing: 0.02em; margin: 0 0 8px; }
+.drill-name { font-family: var(--font-display); font-weight: 600; font-size: clamp(23px, 5.3vw, 28px); line-height: 1.22; color: var(--ivory); margin: 0 0 12px; word-break: keep-all; overflow-wrap: anywhere; }
+.drill-steps { font-size: 15px; line-height: 1.7; color: rgba(250, 247, 240, 0.9); margin: 0 0 16px; word-break: keep-all; overflow-wrap: anywhere; }
+.drill-meta { font-size: 13px; line-height: 1.55; color: rgba(250, 247, 240, 0.82); margin: 0 0 6px; }
+.drill-meta span { display: inline-block; font-weight: 700; color: var(--gold-2); margin-right: 6px; }
+
+/* ---------- toast & footer ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 12px);
+  max-width: min(92vw, 480px);
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--charcoal);
+  color: var(--ivory);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 50;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.foot {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 20px calc(28px + env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: rgba(250, 247, 240, 0.72);
+}
+.foot p { margin: 0 0 4px; word-break: keep-all; overflow-wrap: anywhere; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; margin: -14px 0; vertical-align: middle; color: var(--gold-2); text-decoration: none; border-bottom: 1px solid rgba(214, 184, 119, 0.5); }
+
+/* ---------- wider screens ---------- */
+@media (min-width: 520px) {
+  .cred { display: block; }
+  .wordmark { font-size: 12.5px; letter-spacing: 0.2em; }
+  .lang button { padding: 0 12px; font-size: 12.5px; }
+}
+@media (min-width: 760px) {
+  .tracks { grid-template-columns: 1fr 1fr; }
+  .tracks .track { min-height: 100%; }
+  .score-hero { grid-template-columns: minmax(0, 1fr) 290px; gap: 30px; }
+  .ctas { grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .cta-free { height: 100%; }
+}
+@media (min-width: 960px) {
+  .top { max-width: 940px; padding: 20px 28px 0; }
+  .stage { max-width: 940px; padding: 28px 28px 10px; }
+  .foot { max-width: 940px; padding: 20px 28px calc(32px + env(safe-area-inset-bottom)); }
+  .sheet { padding: 48px 54px; padding-bottom: 48px; }
+  .wordmark { font-size: 13px; letter-spacing: 0.22em; }
+  .cred { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+/* Chinese: allow line breaks between characters (word-break: keep-all above is for Korean words). */
+html[lang="zh-Hans"] * { word-break: normal; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="wordmark">DR. YOO CHUNGKEYNG</span>
+    <span class="cred" id="cred"></span>
+  </div>
+  <div class="lang" id="langgroup" role="group" aria-label="语言">
+    <button type="button" data-lang="EN" lang="en" aria-pressed="false">EN</button>
+    <button type="button" data-lang="KR" lang="ko" aria-pressed="false">한국어</button>
+    <button type="button" data-lang="CN" lang="zh-Hans" aria-pressed="false">中文</button>
+  </div>
+</header>
+<main class="stage" id="stage">
+  <section class="screen" id="s-home"></section>
+  <section class="screen" id="s-yips" hidden></section>
+  <section class="screen" id="s-yips-result" hidden></section>
+  <section class="screen" id="s-swing" hidden></section>
+  <section class="screen" id="s-swing-result" hidden></section>
+</main>
+<footer class="foot">
+  <p id="foot-disc"></p>
+  <p><span id="foot-copy"></span> · <a href="https://yoochungkeyng.gumroad.com/" target="_blank" rel="noopener">Gumroad ↗</a></p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="max-width:720px;margin:24px auto;padding:0 20px;color:#FAF7F0;text-align:center;font-family:system-ui,sans-serif;">本页需要 JavaScript。</p></noscript>
+<script type="application/json" id="gd-data">{"meta":{"store":"https://yoochungkeyng.gumroad.com/","copyright":{"KR":"© 2026 유충경 박사 (Dr. Yoo Chungkeyng)","EN":"© 2026 Dr. Yoo Chungkeyng","CN":"© 2026 柳忠庆博士 (Dr. Yoo Chungkeyng)"},"cred":{"KR":"KPGA 프로페셔널 · 스포츠심리학 박사","EN":"KPGA Professional · Ph.D. in Sport Psychology","CN":"KPGA 职业球手 · 运动心理学博士"},"disclaimer":{"KR":"교육·참고용 자가진단입니다. 의학적 진단이나 치료가 아니며, 점수나 비거리를 약속하지 않습니다.","EN":"An educational self-check for reference only. Not a medical diagnosis or treatment, and no score or distance is promised.","CN":"仅供教育与参考的自查，不是医学诊断或治疗，也不承诺成绩或距离。"},"links":{"yipsFree":{"EN":"https://yoochungkeyng.gumroad.com/l/yrp-lite-en","KR":"https://yoochungkeyng.gumroad.com/l/yrp-lite-kr","CN":"https://yoochungkeyng.gumroad.com/l/yrp-lite-cn"},"yipsPaid":{"EN":"https://yoochungkeyng.gumroad.com/l/yrp-field-edition/LAUNCH39","KR":"https://yoochungkeyng.gumroad.com/l/yrp-field-edition-kr/LAUNCH39KR","CN":"https://yoochungkeyng.gumroad.com/l/yrp-field-edition-cn/LAUNCH39CN"},"swingFree":{"EN":"https://yoochungkeyng.gumroad.com/l/swing-starter-en","KR":"https://yoochungkeyng.gumroad.com/l/swing-starter-kr","CN":"https://yoochungkeyng.gumroad.com/l/swing-starter-cn"}}},"t":{"KR":{"htmlLang":"ko","langAria":"언어 선택","homeTitle":"1분 골프 자가진단","homeLead":"볼이 어디로 가는지, 아니면 스윙을 시작하지 못하는지. 지금 당신에게 맞는 쪽을 골라 1분 만에 점검해 보세요.","trackA":{"name":"입스 프로파일 진단","meta":"12문항 · 약 1분","desc":"어드레스에서 멈칫함, 짧은 퍼트의 떨림, “또 그럴 것 같다”는 예감 — 어느 영역에서 먼저 켜지는지 봅니다.","cta":"진단 시작"},"trackB":{"name":"스윙 4단계 · 5볼 체크","meta":"9구질 매트릭스 + 4단계 점검 · 약 1분","desc":"5볼이 가장 많이 모인 칸을 고르고, 임팩트·몸·뇌 순서로 지금 먼저 볼 원인 하나를 찾습니다.","cta":"진단 시작"},"lastTitle":"지난 기록","lastNone":"아직 기록이 없습니다.","lastYipsLabel":"입스 프로파일","lastSwingLabel":"스윙 체크","lastHint":"진단을 마치면 마지막 결과만 이 기기에 저장됩니다.","yipsTitle":"입스 프로파일 라이트","yipsSub":"12문항 · 최근 4주 경험","yipsPrompt":"최근 4주 동안의 경험과 가장 가까운 것을 고르세요.","home":"홈으로","yipsHome":"처음으로","yipsBack":"이전","yipsRedo":"다시 진단","yipsResultTitle":"진단 결과","yipsScoreLabel":"S-Lite 점수","yipsScoreOut":"/ 36","yipsHighestLabel":"가장 높은 영역","yipsBandPathLabel":"권장 경로","yipsTypeLabel":"프로파일 유형","yipsStartLabel":"먼저 연습할 것","yipsDomainChart":"영역별 점수 (0~9)","yipsProtocolTitle":"4R 포켓 프로토콜 — 1분 요약","yipsProtocolSub":"신호가 올라올 때만 기본 루틴 안에 끼워 넣는 절차. 네 단계 합계 25~45초.","yipsShareBtn":"결과 텍스트 복사","yipsShareMore":"공유 문구 보기","copied":"복사했습니다","copyFailed":"복사가 안 되면 아래 공유 문구를 길게 눌러 선택해 복사하세요.","yipsTip":"7일마다 같은 요일에 다시 측정하면 S-Lite가 3점 이상 줄거나 가장 높은 영역이 바뀌는지 볼 수 있습니다.","yipsComparePrefix":"지난 기록","today":"오늘","yipsDiffDown":"{n}점 감소","yipsDiffUp":"{n}점 증가","yipsDiffSame":"변화 없음","yipsTopChange":"가장 높은 영역: {a} → {b}","yipsCtaFree":"무료 PDF 받기 — Yips Profile Lite (5쪽)","yipsCtaFreeSub":"PDF · 5쪽 · 무료","yipsCtaPaidTitle":"The Yips Recovery Protocol — Field Edition","yipsCtaPaidNote":"24문항 전체 프로필 · 4R 필드 프로토콜 · 소도구 드릴 12종 · 21일 로드맵","yipsCtaPaidPrice":"₩49,000 → ₩39,000 · 코드 LAUNCH39KR","yipsCtaPaidBtn":"Field Edition 보기","yipsSafetySummary":"안전 안내 — 이런 경우에는 전문가 상담을 먼저","swingTitle":"스윙 4단계 자가진단","swingSub":"볼 → 임팩트 → 몸 → 뇌 · 약 1분","swingHome":"처음으로","swingGridCorner":"출발 ↓ 휨 →","swingGridCols":["왼쪽으로 휨","곧게","오른쪽으로 휨"],"swingGridRows":["왼쪽 출발","정면 출발","오른쪽 출발"],"swingStrikeHead":"볼의 결과가 구질이 아니라 타점·저점 문제라면","swingStep1Title":"1 · 볼 BALL — 5볼이 가장 많이 모인 칸","swingStep1Note":"같은 클럽, 같은 타깃으로 5개를 쳤다면? 오른손잡이 기준입니다.","swingStep1Tap":"한 칸을 탭하면 다음 단계로 넘어갑니다.","swingStep2Title":"2 · 임팩트 IMPACT — 무엇이 변했나","swingStep2Note":"해당하는 것을 모두 고르세요. 모르면 건너뛰어도 됩니다.","swingStep3Title":"3 · 몸 BODY — 가장 앞의 원인 하나","swingStep3Note":"가장 위(앞 단계)의 원인 하나만 고르세요.","swingStep4Title":"4 · 뇌 BRAIN — 골퍼에게 묻는다","swingStep4Note":"해당하는 것을 모두 고르세요.","swingBack":"이전","swingNext":"다음","swingSkip":"건너뛰기","swingFinish":"진단 결과 보기","swingRedo":"다시 진단","swingResultTitle":"진단 결과","swingPatternLabel":"미스 패턴","swingDefLabel":"한 줄 정의","swingPriorityTitle":"우선 점검 포인트","swingPicksTitle":"내가 고른 항목","swingPicksNote":"진단 순서는 볼 → 임팩트 → 몸 → 뇌. 고른 항목 중 가장 앞 단계의 원인 하나만 바꿉니다.","pickImpact":"임팩트","pickBody":"몸","pickBrain":"뇌","swingPrinciplesTitle":"핵심 원리 3줄","swingDrillTitle":"연습장에서 할 1가지 드릴","swingToolLabel":"도구","swingRetest":"재검사 — 같은 클럽·타깃으로 5볼","swingComparePrefix":"지난 기록","swingCompareSame":"같은 패턴","swingCompareChanged":"패턴이 바뀜","swingShareBtn":"결과 텍스트 복사","swingShareMore":"공유 문구 보기","swingCtaFree":"무료 PDF 받기 — Swing Diagnostic Starter (8쪽)","swingCtaFreeSub":"PDF · 8쪽 · 무료","swingCtaSoonTitle":"유료 본편은 곧 공개됩니다","swingCtaSoonBody":"《The Biomechanical Swing Architecture — Field Edition》은 이 진단을 체계 전체로 넓힌 책입니다(40개 장 · 9개 문제 · 21개 원인 · 27개 처방 드릴). 무료 스타터를 먼저 받아 두세요.","swingCtaStoreBtn":"Gumroad 스토어","shareYipsTitle":"입스 프로파일 라이트 — 12문항 자가진단","shareYipsFooter":"교육·참고용 자가진단이며 의학적 진단이 아닙니다.","shareHighest":"가장 높은 영역","shareSwingTitle":"스윙 4단계 자가진단 · 5볼 체크","shareBallPattern":"볼 결과","shareCheckFirst":"우선 점검","shareDrill":"드릴","shareSwingFooter":"교육·참고용 자가진단이며 의학적 진단이 아닙니다."},"EN":{"htmlLang":"en","langAria":"Language","homeTitle":"The 1-Minute Golf Self-Check","homeLead":"Whether the ball flies off line or the swing will not start — pick the check that fits you now and see where you stand in one minute.","trackA":{"name":"Yips Profile self-check","meta":"12 items · about 1 minute","desc":"A hesitation at address, a trembling short putt, “it will happen again” — see which domain switches on first.","cta":"Start the check"},"trackB":{"name":"Swing four-stage & 5-ball self-check","meta":"9-box ball-flight grid + 4-stage check · about 1 minute","desc":"Choose the box where most of your five shots landed, then read impact, body and brain in order to find the one cause to look at first.","cta":"Start the check"},"lastTitle":"Last record","lastNone":"No record yet.","lastYipsLabel":"Yips profile","lastSwingLabel":"Swing check","lastHint":"When you finish a check, only the last result is saved on this device.","yipsTitle":"Yips Profile Lite","yipsSub":"12 items · last four weeks","yipsPrompt":"Choose what is closest to your experience over the last four weeks.","home":"Home","yipsHome":"Home","yipsBack":"Back","yipsRedo":"Check again","yipsResultTitle":"Your result","yipsScoreLabel":"S-Lite score","yipsScoreOut":"/ 36","yipsHighestLabel":"Highest domain","yipsBandPathLabel":"Recommended path","yipsTypeLabel":"Profile type","yipsStartLabel":"Start with","yipsDomainChart":"Domain scores (0–9)","yipsProtocolTitle":"The 4R pocket protocol — one-minute summary","yipsProtocolSub":"A layer you slip into your normal routine only when a signal comes up. All four stages: 25–45 seconds.","yipsShareBtn":"Copy result text","yipsShareMore":"Show share text","copied":"Copied.","copyFailed":"If copy does not work, press and hold the share text below to copy it.","yipsTip":"Repeat the check on the same weekday every 7 days and watch whether S-Lite drops by 3 points or more, or the highest domain changes.","yipsComparePrefix":"Last record","today":"today","yipsDiffDown":"{n} points lower","yipsDiffUp":"{n} points higher","yipsDiffSame":"no change","yipsTopChange":"Highest domain: {a} → {b}","yipsCtaFree":"Get the free PDF — Yips Profile Lite (5 pages)","yipsCtaFreeSub":"PDF · 5 pages · free","yipsCtaPaidTitle":"The Yips Recovery Protocol — Field Edition","yipsCtaPaidNote":"Full 24-item profile · 4R field protocol · 12 training-aid drills · 21-day roadmap","yipsCtaPaidPrice":"$49 → $39 · code LAUNCH39","yipsCtaPaidBtn":"View the Field Edition","yipsSafetySummary":"Safety note — when to seek professional help first","swingTitle":"Swing four-stage self-check","swingSub":"Ball → Impact → Body → Brain · about 1 minute","swingHome":"Home","swingGridCorner":"Start ↓ Curve →","swingGridCols":["Curves left","Straight","Curves right"],"swingGridRows":["Starts left","Starts center","Starts right"],"swingStrikeHead":"If the problem is the strike or low point, not the curve","swingStep1Title":"1 · BALL — the box where most of your five shots landed","swingStep1Note":"Same club, same target, five balls. For right-handed golfers.","swingStep1Tap":"Tap one box to move on.","swingStep2Title":"2 · IMPACT — what changed","swingStep2Note":"Choose all that fit. If unsure, skip.","swingStep3Title":"3 · BODY — pick the earliest cause","swingStep3Note":"Choose one — the earliest (topmost) cause.","swingStep4Title":"4 · BRAIN — ask the golfer","swingStep4Note":"Choose all that fit.","swingBack":"Back","swingNext":"Next","swingSkip":"Skip","swingFinish":"See the result","swingRedo":"Check again","swingResultTitle":"Your result","swingPatternLabel":"Miss pattern","swingDefLabel":"In one line","swingPriorityTitle":"Check first","swingPicksTitle":"Your picks","swingPicksNote":"The order is Ball → Impact → Body → Brain. Change only one cause — the earliest one you picked.","pickImpact":"Impact","pickBody":"Body","pickBrain":"Brain","swingPrinciplesTitle":"Three key principles","swingDrillTitle":"One drill for the range today","swingToolLabel":"Tool","swingRetest":"Re-test — same club, same target, five balls","swingComparePrefix":"Last record","swingCompareSame":"same pattern","swingCompareChanged":"pattern changed","swingShareBtn":"Copy result text","swingShareMore":"Show share text","swingCtaFree":"Get the free PDF — Swing Diagnostic Starter (8 pages)","swingCtaFreeSub":"PDF · 8 pages · free","swingCtaSoonTitle":"The full Field Edition is coming soon","swingCtaSoonBody":"The Biomechanical Swing Architecture — Field Edition widens this diagnosis into the whole system (40 chapters · 9 faults · 21 causes · 27 drill prescriptions). Start with the free 8-page starter now.","swingCtaStoreBtn":"Gumroad store","shareYipsTitle":"Yips Profile Lite — 12-item self-check","shareYipsFooter":"An educational self-check — not a medical diagnosis.","shareHighest":"Highest domain","shareSwingTitle":"Swing four-stage self-check · 5-ball check","shareBallPattern":"Ball flight","shareCheckFirst":"Check first","shareDrill":"Drill","shareSwingFooter":"An educational self-check — not a medical diagnosis."},"CN":{"htmlLang":"zh-Hans","langAria":"语言","homeTitle":"1 分钟高尔夫自查","homeLead":"球飞偏了，还是挥杆根本起不来？选一个此刻更像你的检查，一分钟看看。","trackA":{"name":"易普症档案自查","meta":"12 题 · 约 1 分钟","desc":"站位犹豫、短推手抖、“大概又会那样”的预感 —— 看最先亮起的是哪个领域。","cta":"开始自查"},"trackB":{"name":"挥杆四阶段 · 5 球检查","meta":"九宫格球路 + 四阶段检查 · 约 1 分钟","desc":"选出 5 颗球最集中的那一格，再按击球、身体、脑的顺序找出现在最该先看的一个原因。","cta":"开始自查"},"lastTitle":"上次记录","lastNone":"还没有记录。","lastYipsLabel":"易普症档案","lastSwingLabel":"挥杆检查","lastHint":"完成自查后，只在本设备保存最后一次结果。","yipsTitle":"易普症档案轻量版","yipsSub":"12 题 · 最近 4 周经历","yipsPrompt":"选择最接近你最近 4 周经历的选项。","home":"回首页","yipsHome":"回首页","yipsBack":"上一题","yipsRedo":"重新自查","yipsResultTitle":"自查结果","yipsScoreLabel":"S-Lite 分数","yipsScoreOut":"/ 36","yipsHighestLabel":"最高领域","yipsBandPathLabel":"建议路径","yipsTypeLabel":"档案类型","yipsStartLabel":"先练什么","yipsDomainChart":"各领域分数（0~9）","yipsProtocolTitle":"4R 随身协议 —— 1 分钟摘要","yipsProtocolSub":"只在信号出现时插入日常流程的应急层。四个阶段合计 25~45 秒。","yipsShareBtn":"复制结果文本","yipsShareMore":"查看分享文本","copied":"已复制","copyFailed":"如果无法复制，请长按下方分享文本复制。","yipsTip":"每隔 7 天在同一星期几重新测评，就能看到 S-Lite 是否下降 3 分以上，或最高领域是否改变。","yipsComparePrefix":"上次记录","today":"今天","yipsDiffDown":"降低 {n} 分","yipsDiffUp":"增加 {n} 分","yipsDiffSame":"没有变化","yipsTopChange":"最高领域：{a} → {b}","yipsCtaFree":"获取免费 PDF —— 易普症档案轻量版（5 页）","yipsCtaFreeSub":"PDF · 5 页 · 免费","yipsCtaPaidTitle":"高尔夫易普症恢复协议 —— Field Edition","yipsCtaPaidNote":"完整 24 题档案 · 4R 球场协议 · 12 种训练辅助工具 · 21 天路线图","yipsCtaPaidPrice":"$49 → $39 · 优惠码 LAUNCH39CN","yipsCtaPaidBtn":"查看 Field Edition","yipsSafetySummary":"安全提示 —— 这些情况请先寻求专业帮助","swingTitle":"挥杆四阶段自我诊断","swingSub":"球 → 击球 → 身体 → 脑 · 约 1 分钟","swingHome":"回首页","swingGridCorner":"出球↓ 弯曲→","swingGridCols":["向左弯","直线","向右弯"],"swingGridRows":["出球偏左","出球正中","出球偏右"],"swingStrikeHead":"如果结果是击球点或最低点的问题，而不是弯曲方向","swingStep1Title":"1 · 球 BALL —— 5 颗球最集中的一格","swingStep1Note":"同一支球杆、同一个目标打 5 颗球。以右手球友为基准。","swingStep1Tap":"点选一格即可进入下一步。","swingStep2Title":"2 · 击球 IMPACT —— 什么变了","swingStep2Note":"选择所有符合的；不确定可以跳过。","swingStep3Title":"3 · 身体 BODY —— 只选一个最靠前的原因","swingStep3Note":"只选一个最靠前（最上面）的原因。","swingStep4Title":"4 · 脑 BRAIN —— 问球手","swingStep4Note":"选择所有符合的。","swingBack":"上一步","swingNext":"下一步","swingSkip":"跳过","swingFinish":"查看结果","swingRedo":"重新自查","swingResultTitle":"自查结果","swingPatternLabel":"失误模式","swingDefLabel":"一句话定义","swingPriorityTitle":"优先检查点","swingPicksTitle":"你的选择","swingPicksNote":"顺序是 球 → 击球 → 身体 → 脑。只改一个最靠前的因素。","pickImpact":"击球","pickBody":"身体","pickBrain":"脑","swingPrinciplesTitle":"三条核心原理","swingDrillTitle":"今天在练习场做的一个练习","swingToolLabel":"工具","swingRetest":"复测 —— 同一球杆、同一目标，5 球","swingComparePrefix":"上次记录","swingCompareSame":"相同模式","swingCompareChanged":"模式改变","swingShareBtn":"复制结果文本","swingShareMore":"查看分享文本","swingCtaFree":"获取免费 PDF —— 挥杆诊断入门版（8 页）","swingCtaFreeSub":"PDF · 8 页 · 免费","swingCtaSoonTitle":"完整版即将上线","swingCtaSoonBody":"《The Biomechanical Swing Architecture — Field Edition》把这份诊断扩展成完整体系（40 章 · 9 个问题 · 21 个原因 · 27 个处方练习）。请先领取免费的 8 页入门版。","swingCtaStoreBtn":"Gumroad 商店","shareYipsTitle":"易普症档案轻量版 —— 12 题自查","shareYipsFooter":"仅供教育参考的自查，不是医学诊断。","shareHighest":"最高领域","shareSwingTitle":"挥杆四阶段自查 · 5 球检查","shareBallPattern":"球路","shareCheckFirst":"优先检查","shareDrill":"练习","shareSwingFooter":"教育参考自查 · 不是医学诊断。"}},"yips":{"domains":{"A":{"name":{"KR":"얼어붙기","EN":"Freezing","CN":"僵住"},"desc":{"KR":"몸의 반응 — 백스윙 정지, 클럽 무게, 손 떨림","EN":"Body response — backswing stop, club weight, hand tremor","CN":"身体反应 —— 上杆停住、球杆重量、手抖"}},"B":{"name":{"KR":"플래시백과 예감","EN":"Flashback & Anticipation","CN":"闪回与预感"},"desc":{"KR":"예기와 기억 — 해저드·OB 이미지, “또 그럴 것 같다”","EN":"Anticipation & memory — hazard images, “it will happen again”","CN":"预期与记忆 —— 障碍区意象、“大概又会那样”"}},"C":{"name":{"KR":"맥락 단서","EN":"Context Triggers","CN":"情境线索"},"desc":{"KR":"상황 — 특정 클럽·거리·라이에서만","EN":"Situation — only a certain club, distance, lie","CN":"情境 —— 只在特定球杆、距离、球位"}},"D":{"name":{"KR":"수행 영향","EN":"Impact","CN":"表现影响"},"desc":{"KR":"회피 — 샷을 피하거나 자세·장비를 바꿈","EN":"Avoidance — avoiding shots or changing setup & equipment","CN":"回避 —— 回避击球或不断改变姿势、装备"}}},"items":[{"id":"A1","d":"A","q":{"KR":"어드레스에 들어서면 클럽이 평소보다 무겁게 느껴진다","EN":"At address, the club feels heavier than usual","CN":"进入站位时，球杆感觉比平时重"}},{"id":"A2","d":"A","q":{"KR":"백스윙(또는 백스트로크)을 시작하려는데 몸이 따라오지 않아 멈칫한 적이 있다","EN":"When I try to start the backswing (or backstroke), my body does not follow and I hesitate","CN":"想开始上杆（或后摆）时，身体跟不上而迟疑过"}},{"id":"A3","d":"A","q":{"KR":"짧은 퍼트(2m 이내)에서 손이 떨리거나 페이스가 의도와 다르게 움직인다","EN":"On short putts (within 2 m), my hands tremble or the face moves against my intention","CN":"在短推（2 米以内）时手发抖，或杆面做出与意图不同的动作"}},{"id":"B1","d":"B","q":{"KR":"볼 뒤에 섰을 때, 페어웨이나 그린 대신 해저드·OB·미스 장면이 먼저 떠오른다","EN":"Behind the ball, the hazard, OB, or a miss appears in my mind before the fairway or green","CN":"站在球后时，先想到的不是球道或果岭，而是障碍区、OB、失误的画面"}},{"id":"B2","d":"B","q":{"KR":"특정 홀·클럽·거리 앞에서 “또 그렇게 될 것 같다”는 예감이 든다","EN":"On a certain hole, club, or distance I feel “it’s going to happen again”","CN":"站在特定的洞、球杆、距离前，会有“大概又会那样”的预感"}},{"id":"B3","d":"B","q":{"KR":"과거의 결정적 실수 장면이 라운드 중 갑자기 떠오른다","EN":"A past decisive miss flashes into my mind during a round","CN":"过去关键失误的画面在一轮球中突然浮现在脑海"}},{"id":"C1","d":"C","q":{"KR":"특정 클럽(예: 드라이버, 웨지, 퍼터)을 잡으면 긴장이 올라간다","EN":"A particular club (driver, wedge, putter) raises my tension","CN":"一拿起特定的球杆（如一号木、挖起杆、推杆），紧张就会上升"}},{"id":"C2","d":"C","q":{"KR":"특정 거리(예: 1m 퍼트, 30m 어프로치)에서 몸이 먼저 굳는다","EN":"A particular distance (a 1 m putt, a 30 m approach) freezes my body first","CN":"在特定距离（如 1 米推杆、30 米切杆），身体会先僵住"}},{"id":"C3","d":"C","q":{"KR":"동반자·관중·내기·시합처럼 평가받는 상황에서 증상이 심해진다","EN":"The symptoms get worse when I am being evaluated — playing partners, gallery, a bet, a tournament","CN":"在同伴、观众、赌局、比赛等被评价的情境下，症状加重"}},{"id":"D1","d":"D","q":{"KR":"입스 때문에 스코어가 한 라운드 3타 이상 손실된다","EN":"The yips cost me three or more strokes a round","CN":"因为易普症，一轮球成绩损失 3 杆以上"}},{"id":"D2","d":"D","q":{"KR":"그 클럽·샷을 피하거나 우회해서 치는 일이 있다","EN":"I avoid or work around that club or shot","CN":"有回避那支球杆、那种球，或绕开它去打的情况"}},{"id":"D3","d":"D","q":{"KR":"골프가 즐겁지 않거나, 라운드 전 걱정으로 잠들기 어려운 날이 있다","EN":"Golf has stopped being enjoyable, or I have trouble sleeping before a round from worry","CN":"高尔夫变得不再有趣，或下场前担心到睡不着的日子有过"}}],"scale":{"KR":["전혀 아니다","드물다 (한 달에 1회 미만)","자주 (일주일에 1~2회)","거의 그렇다 (거의 매 라운드 또는 매번)"],"EN":["Not at all","Rarely (less than once a month)","Often (once or twice a week)","Almost always (nearly every round or every time)"],"CN":["完全不是","偶尔（每月不到 1 次）","经常（每周 1~2 次）","几乎总是（几乎每轮或每次）"]},"bands":[{"level":0,"min":0,"max":5,"label":"Level 0","range":"0 – 5","state":{"KR":"안정 — 뚜렷한 입스 신호 없음","EN":"Stable — no clear yips signal","CN":"稳定 —— 没有明显的易普症信号"},"path":{"KR":"예방 루틴(성공 회상 카드·미리보기)만 유지","EN":"Maintain the prevention routine only (Positive Recall Card · Address Preview)","CN":"只维持预防流程（成功回忆卡·预演）"}},{"level":1,"min":6,"max":14,"label":"Level 1","range":"6 – 14","state":{"KR":"초기 — 약한 조건반응이 자리 잡기 시작","EN":"Early — a mild conditioned response is taking hold","CN":"初期 —— 较弱的条件反应开始扎根"},"path":{"KR":"4R 1~2단계(알아차림·풀어냄) 학습 + 성공 기준 만들기","EN":"Learn Stages 1–2 of 4R (Recognize · Release) + build your success baseline","CN":"学 4R 第 1~2 阶段（觉察·释放）+ 建立成功基准"}},{"level":2,"min":15,"max":23,"label":"Level 2","range":"15 – 23","state":{"KR":"중등도 — 일상적 트리거가 존재","EN":"Moderate — everyday triggers are present","CN":"中度 —— 日常的触发线索存在"},"path":{"KR":"4R 전체 숙달 + 21일 로드맵 + 라운드 리뷰","EN":"Master the full 4R + the 21-day roadmap + Round Review","CN":"4R 全部熟练 + 21 天路线图 + 一轮复盘"}},{"level":3,"min":24,"max":36,"label":"Level 3","range":"24 – 36","state":{"KR":"고강도 — 여러 상황에서 반복","EN":"High — repeated across several situations","CN":"高强度 —— 在多种情境下反复出现"},"path":{"KR":"4R 1~2단계 우선 학습 + 전문가 상담 병행","EN":"Work on Stages 1–2 first + see a professional alongside training","CN":"优先练 4R 第 1~2 阶段 + 同时寻求专业咨询"}}],"types":{"A":{"name":{"KR":"몸 굳음형","EN":"Body freeze","CN":"身体僵硬型"},"trait":{"KR":"백스윙 정지, 클럽 무게, 손 떨림 등 신체 반응이 중심","EN":"Backswing stops, club weight, hand tremor: body responses dominate","CN":"上杆停住、球杆重量、手抖等身体反应为主"},"first":{"KR":"2단계 풀어냄 — 한 호흡 · 큰 느린 웨글 · 반응하기","EN":"Stage 2 Release — one breath · big slow waggle · react","CN":"第 2 阶段释放 —— 一次呼吸 · 大幅缓慢摆杆 · 回应"}},"B":{"name":{"KR":"예기·기억형","EN":"Anticipation & memory","CN":"预期·记忆型"},"trait":{"KR":"해저드·OB 이미지, “또 그럴 것 같다”는 예감이 중심","EN":"Hazard and OB images and the “it will happen again” premonition dominate","CN":"障碍区、OB 意象，“大概又会那样”的预感为主"},"first":{"KR":"1단계 알아차림 — 이름 붙이기 + 성공 회상 카드","EN":"Stage 1 Recognize — naming + Positive Recall Card","CN":"第 1 阶段觉察 —— 命名 + 成功回忆卡"}},"C":{"name":{"KR":"맥락·상황형","EN":"Context & situation","CN":"情境·状况型"},"trait":{"KR":"특정 클럽·거리·라이·상황에서만 발생","EN":"Occurs only with a certain club, distance, lie, or situation","CN":"只在特定球杆、距离、球位、情境下发生"},"first":{"KR":"미리보기 + 단계적 노출(재진입 사다리)","EN":"Address Preview + graded exposure (Re-entry Ladder)","CN":"站位预演 + 分级暴露（重入阶梯）"}},"D":{"name":{"KR":"회피형","EN":"Avoidance","CN":"回避型"},"trait":{"KR":"샷을 피하거나 자세·장비를 계속 바꿈","EN":"Avoids shots or keeps changing setup and equipment","CN":"回避击球，或不断改变姿势、装备"},"first":{"KR":"작은 행동 실험 + 사다리 노출","EN":"Small behavioral experiments + ladder exposure","CN":"小行为实验 + 阶梯暴露"}},"SPREAD":{"name":{"KR":"범확산형","EN":"Spread","CN":"广泛型"},"trait":{"KR":"여러 영역이 고루 높다","EN":"Several domains equally high","CN":"多个领域均匀偏高"},"first":{"KR":"1·2단계부터 천천히, 21일 코스 전체를 나누어","EN":"Slowly, from Stages 1–2; take the 21-day course in parts","CN":"从第 1、2 阶段开始，慢慢把 21 天课程分段走完"}},"NONE":{"name":{"KR":"두드러진 영역 없음","EN":"No dominant domain","CN":"没有明显突出的领域"},"trait":{"KR":"입스 신호가 뚜렷하게 노출되지 않은 안정 구간","EN":"A stable range with no clear yips signal","CN":"处于稳定区间，没有明显的易普症信号"},"first":{"KR":"예방 루틴(성공 회상 카드·미리보기)만 유지","EN":"Maintain the prevention routine only (Positive Recall Card · Address Preview)","CN":"只维持预防流程（成功回忆卡·预演）"}}},"protocol":[{"n":"01","key":"RECOGNIZE","body":{"KR":"멈췄다. 괜찮다. 이제 찾는다.","EN":"Frozen. Fine. Now we work.","CN":"僵住了。没事。现在开始找。"},"time":{"KR":"3~5초","EN":"3–5 sec","CN":"3~5 秒"}},{"n":"02","key":"RELEASE","body":{"KR":"한 호흡 · 큰 느린 웨글 · 반응하기 · 그립 3/10 · 팔-몸 연결","EN":"One breath · big slow waggle · react · grip 3/10 · arm–body","CN":"一次呼吸 · 大幅缓慢摆杆 · 回应 · 握杆 3/10 · 手臂-身体连接"},"time":{"KR":"5~10초","EN":"5–10 sec","CN":"5~10 秒"}},{"n":"03","key":"RETRIEVE","body":{"KR":"손 → 팔 → 몸 → 임팩트. 리허설 1~2회(숏게임 2~5회). 일치도 7 이상.","EN":"Hands → arms → body → impact. 1–2 rehearsals (short game 2–5). Match 7+.","CN":"手 → 臂 → 身体 → 击球。试挥 1~2 次（短杆 2~5 次）。一致度 7 以上。"},"time":{"KR":"10~15초","EN":"10–15 sec","CN":"10~15 秒"}},{"n":"04","key":"RE-ENTER","body":{"KR":"볼의 한 점. 순간 호흡. “지금”.","EN":"One point on the ball. Brief breath. “Now.”","CN":"球上一点。瞬间呼吸。“现在”。"},"time":{"KR":"5초 + 스윙","EN":"5 sec + swing","CN":"5 秒 + 挥杆"}}],"safety":{"KR":["손 떨림·경직이 골프 이외의 일상 동작(글쓰기, 젓가락질, 단추 잠그기)에서도 나타난다.","증상이 지속적으로 악화되거나 통증을 동반한다.","우울감, 불면, 공황에 가까운 불안이 라운드 전후로 지속된다.","라운드 자체를 피하게 될 정도로 두려움이 크다.","이 경우 신경과 또는 정신건강의학과 전문의와 상담하시고, 훈련은 보조적으로 활용하세요."],"EN":["Tremor or stiffness also appears in everyday movements outside golf (writing, using chopsticks, fastening buttons).","Symptoms keep worsening or come with pain.","Low mood, insomnia, or near-panic anxiety persists around rounds.","Fear is strong enough that you avoid playing.","In these cases, see a neurologist or a mental-health specialist, and use training as support."],"CN":["手抖、僵硬也出现在高尔夫以外的日常动作（写字、用筷子、扣纽扣）中。","症状持续恶化，或伴有疼痛。","抑郁感、失眠、接近恐慌的焦虑在下场前后持续。","恐惧大到会回避打球本身。","这种情况下请咨询神经科或精神科专科医生，训练只作为辅助使用。"]}},"swing":{"strike":["fat","thin","shank","distance","accuracy"],"impacts":[{"id":"face","label":{"KR":"페이스 (출발)","EN":"Face (start)","CN":"杆面（出球）"}},{"id":"path","label":{"KR":"패스 (휘어짐)","EN":"Path (curve)","CN":"路径（弯曲）"}},{"id":"lowpoint","label":{"KR":"저점 (뒷땅·탑핑)","EN":"Low point (fat·thin)","CN":"最低点（打厚·打薄）"}},{"id":"strike","label":{"KR":"타점 (토우·힐·호젤)","EN":"Strike (toe·heel·hosel)","CN":"击球点（趾部·跟部·杆颈）"}},{"id":"speed","label":{"KR":"스피드","EN":"Speed","CN":"速度"}}],"bodies":[{"id":"structure","label":{"KR":"① 구조 — 그립·셋업·파워 스탠스·광배근 연결","EN":"① Structure — grip·setup·power stance·lat connection","CN":"① 结构 —— 握杆·站位·力量站姿·背阔肌连接"}},{"id":"backswing","label":{"KR":"② 백스윙 — 던지기·탑 노력감 0·오른다리 버티기","EN":"② Backswing — throw·top effort zero·trail-leg brace","CN":"② 上杆 —— 投掷感·顶点用力为零·后腿支撑"}},{"id":"transition","label":{"KR":"③ 전환 — 하체 리드·사이드 벤딩·슬라이드·팔 먼저","EN":"③ Transition — lower-body lead·side bend·slide·arms first","CN":"③ 转换 —— 下半身引领·侧弯·滑动·手臂先行"}},{"id":"impact","label":{"KR":"④ 임팩트 — 왼 겨드랑이·치킨윙·손목 과다·왼 어깨 막힘","EN":"④ Impact — lead armpit·chicken wing·excess wrist·blocked lead shoulder","CN":"④ 击球 —— 前侧腋下·鸡翅·手腕动作过多·前肩锁住"}}],"brainGroups":[{"id":"sensation","label":{"KR":"감각","EN":"Sensation","CN":"感觉"},"items":[{"id":"arms","label":{"KR":"팔 선택","EN":"energy saving (arms)","CN":"手臂主导"}},{"id":"trail","label":{"KR":"오른쪽(우세측) 주도","EN":"dominant-side bias","CN":"右侧主导"}},{"id":"illusion","label":{"KR":"‘돌렸다’는 착각","EN":"sensory illusion (“I felt I turned”)","CN":"“转到位了”的错觉"}}]},{"id":"cognition","label":{"KR":"인지","EN":"Cognition","CN":"认知"},"items":[{"id":"toomany","label":{"KR":"생각 과다","EN":"too many swing thoughts","CN":"想法过多"}},{"id":"focal","label":{"KR":"초점 시 상실","EN":"lost focal vision","CN":"焦点视觉丢失"}},{"id":"conflict","label":{"KR":"인지 충돌","EN":"cognitive conflict","CN":"认知冲突"}},{"id":"hitting","label":{"KR":"히팅 오해","EN":"“hitting” misconception","CN":"“击球”的误解"}}]},{"id":"emotion","label":{"KR":"정서","EN":"Emotion","CN":"情绪"},"items":[{"id":"fear","label":{"KR":"실수 불안","EN":"fear of mistakes","CN":"害怕失误"}},{"id":"hunger","label":{"KR":"결과 욕구","EN":"outcome hunger","CN":"结果渴望"}},{"id":"confidence","label":{"KR":"자신감 부족","EN":"low confidence","CN":"自信不足"}},{"id":"tempo","label":{"KR":"템포 빨라짐","EN":"faster tempo","CN":"节奏变快"}}]}],"patterns":[{"id":"pull_hook","row":0,"col":0,"fault":"pull","name":{"KR":"풀 훅","EN":"Pull hook","CN":"左拉左曲"},"full":{"KR":"풀 훅","EN":"Pull hook","CN":"左拉左曲"},"read":{"KR":"출발 왼쪽 · 왼쪽으로 휨 — 아웃-인 경로에 페이스가 닫힌 미스. 경로(몸)부터 확인합니다.","EN":"Starts left, curves left — an out-to-in path with the face shut. Check the path (body) first.","CN":"出球偏左、向左弯 —— 由外向内的路径加上关闭的杆面。先检查路径（身体）。"}},{"id":"pull","row":0,"col":1,"fault":"pull","name":{"KR":"풀","EN":"Pull","CN":"左拉"},"full":{"KR":"풀","EN":"Pull","CN":"左拉"},"read":{"KR":"출발 왼쪽 · 곧게 — 페이스와 경로가 함께 왼쪽을 향했습니다.","EN":"Starts left, straight — face and path both point left.","CN":"出球偏左、笔直 —— 杆面与路径一起指向左侧。"}},{"id":"pull_slice","row":0,"col":2,"fault":"slice","name":{"KR":"풀 슬라이스","EN":"Pull slice","CN":"左拉右曲"},"full":{"KR":"풀 슬라이스","EN":"Pull slice","CN":"左拉右曲"},"read":{"KR":"출발 왼쪽 · 오른쪽으로 휨 — 페이스는 왼쪽, 경로는 더 바깥(아웃-인)입니다.","EN":"Starts left, curves right — face left, path even further out (out-to-in).","CN":"出球偏左、向右弯 —— 杆面朝左，路径更偏外（由外向内）。"}},{"id":"hook_draw","row":1,"col":0,"fault":"hook","name":{"KR":"훅 · 드로우","EN":"Hook · draw","CN":"左曲 · 小左曲"},"full":{"KR":"훅 · 드로우","EN":"Hook · draw","CN":"左曲 · 小左曲"},"read":{"KR":"출발 정면 · 왼쪽으로 휨 — 페이스가 경로보다 닫혔습니다.","EN":"Starts center, curves left — the face is closed to the path.","CN":"出球正中、向左弯 —— 杆面相对路径关闭。"}},{"id":"straight","row":1,"col":1,"fault":"accuracy","name":{"KR":"스트레이트","EN":"Straight","CN":"直球"},"full":{"KR":"스트레이트 — 뚜렷한 미스 패턴 없음","EN":"Straight — no clear miss pattern","CN":"直球 —— 没有明显失误模式"},"read":{"KR":"출발 정면 · 곧게 — 뚜렷한 미스 패턴이 없습니다. 정확도를 다듬는 유지 프로그램으로 갑니다.","EN":"Starts center, straight — no clear miss pattern. Go to the accuracy maintenance program.","CN":"出球正中、笔直 —— 没有明显失误模式。进入保持准确性的维护练习。"}},{"id":"fade_slice","row":1,"col":2,"fault":"slice","name":{"KR":"페이드 · 슬라이스","EN":"Fade · slice","CN":"小右曲 · 右曲"},"full":{"KR":"페이드 · 슬라이스","EN":"Fade · slice","CN":"小右曲 · 右曲"},"read":{"KR":"출발 정면 · 오른쪽으로 휨 — 페이스가 경로보다 열렸습니다.","EN":"Starts center, curves right — the face is open to the path.","CN":"出球正中、向右弯 —— 杆面相对路径打开。"}},{"id":"push_hook","row":2,"col":0,"fault":"push","name":{"KR":"푸시 훅","EN":"Push hook","CN":"右推左曲"},"full":{"KR":"푸시 훅","EN":"Push hook","CN":"右推左曲"},"read":{"KR":"출발 오른쪽 · 왼쪽으로 휨 — 인-아웃 경로에 손이 돌아 닫힌 미스. 경로(몸)부터 확인합니다.","EN":"Starts right, curves left — an in-to-out path with the hands rolling it shut. Check the path (body) first.","CN":"出球偏右、向左弯 —— 由内向外的路径加上手部翻转关闭。先检查路径（身体）。"}},{"id":"push","row":2,"col":1,"fault":"push","name":{"KR":"푸시","EN":"Push","CN":"右推"},"full":{"KR":"푸시","EN":"Push","CN":"右推"},"read":{"KR":"출발 오른쪽 · 곧게 — 페이스와 경로가 함께 오른쪽을 향했습니다.","EN":"Starts right, straight — face and path both point right.","CN":"出球偏右、笔直 —— 杆面与路径一起指向右侧。"}},{"id":"push_slice","row":2,"col":2,"fault":"slice","name":{"KR":"푸시 슬라이스","EN":"Push slice","CN":"右推右曲"},"full":{"KR":"푸시 슬라이스","EN":"Push slice","CN":"右推右曲"},"read":{"KR":"출발 오른쪽 · 오른쪽으로 휨 — 경로는 안쪽(인-아웃), 페이스가 그보다 더 열렸습니다.","EN":"Starts right, curves right — the path is inside (in-to-out) and the face is open to it.","CN":"出球偏右、向右弯 —— 路径偏内（由内向外），杆面相对路径更打开。"}}],"faults":{"fat":{"name":{"KR":"뒷땅","EN":"Fat shot","CN":"打厚"},"def":{"KR":"저점이 볼 뒤로 왔다.","EN":"The low point arrived behind the ball.","CN":"最低点落在球后。"},"priority":{"KR":["그립 — 오른손 엄지와 손바닥 사이가 벌어지지 않았는가 (압력점 P2)","전환에서 팔보다 하체가 먼저 출발하는가","몸통 회전이 되는가"],"EN":["Grip — is the gap between the trail thumb and palm closed (pressure point P2)?","Does the lower body start the transition before the arms?","Does the body turn through the shot?"],"CN":["握杆 —— 右手拇指与手掌之间有没有缝隙（压力点 P2）？","转换时下半身是否先于手臂出发？","身体是否有转动？"]},"principles":{"KR":["저점이 볼 뒤에 오면 클럽이 볼보다 땅을 먼저 맞는다.","아이언은 저점이 볼보다 앞(타깃 쪽)에 와야 한다.","다운스윙에서 팔이 먼저 내려오면 저점이 볼 뒤로 밀린다."],"EN":["When the low point is behind the ball, the club reaches the ground first.","An iron needs its low point ahead of the ball, toward the target.","If the arms start down first, the low point drifts behind the ball."],"CN":["最低点在球后，球杆就会先打到地面。","铁杆的最低点要在球的前方（靠目标一侧）。","下杆时手臂先下，最低点就会退到球后。"]},"drill":{"name":{"KR":"티 끼우기 — 오른손 엄지와 손바닥을 붙인다","EN":"Tee between thumb and palm","CN":"夹住球座 —— 右手拇指与手掌贴紧"},"steps":{"KR":"오른손 엄지와 검지 사이에 티를 끼우고 떨어지지 않게 하프 스윙 10회 → 티 없이도 오른손 바닥을 두툼하게 만든 느낌으로 풀 스윙 5볼 검사.","EN":"Place a tee between the trail thumb and index finger and make 10 half-swings without dropping it → keep the same palm pressure without the tee, then re-test 5 full shots.","CN":"在右手拇指与食指之间夹一颗球座，不让它掉落，做半挥杆 10 次 → 拿掉球座，保持右掌厚实的感觉做 5 球复测。"},"tool":{"KR":"티","EN":"Tee","CN":"球座"}}},"thin":{"name":{"KR":"탑핑","EN":"Thin shot","CN":"打薄"},"def":{"KR":"저점이 들렸다.","EN":"The low point lifted.","CN":"最低点抬高了。"},"priority":{"KR":["스윙 생각이 많아 초점 시(볼의 한 점)를 잃지 않았는가","사이드 벤딩 — 오른 옆구리를 접으며 내려오는가","치킨윙으로 왼팔이 굽지 않았는가"],"EN":["Do too many swing thoughts cost you focal vision (one point on the ball)?","Is there side bend — does the trail side fold on the way down?","Is the lead arm bending into a chicken wing?"],"CN":["是否因挥杆想法过多丢失了焦点视觉（球上一点）？","是否有侧弯 —— 下杆时右侧腰腹是否随之折叠？","是否因鸡翅导致左臂弯曲？"]},"principles":{"KR":["저점이 올라오면 리딩 엣지가 볼의 허리를 맞는다.","스윙 생각이 많으면 시선이 배경 시로 바뀌어 몸이 미세하게 들린다.","사이드 벤딩이 없으면 손이 높아지고 라이각이 풀린다."],"EN":["When the low point lifts, the leading edge hits the middle of the ball.","Too many swing thoughts switch the gaze to background vision and the body rises slightly.","Without side bend, the hands rise and the lie angle collapses."],"CN":["最低点抬高，杆头前缘就会打到球的中部。","挥杆想法太多，视线会变成背景视觉，身体微微抬起。","没有侧弯，双手就会升高，杆身仰角就会塌陷。"]},"drill":{"name":{"KR":"영역 나누기 + 초점 시","EN":"Split the zone + focal vision","CN":"划分区域 + 焦点视觉"},"steps":{"KR":"에이밍 스틱으로 연습 스윙 공간과 실제 스윙 공간을 나누고, 리허설 3회 → 볼의 한 점만 보고 5볼 검사.","EN":"Lay an alignment stick to divide the rehearsal zone from the swing zone, rehearse 3 times → see only one point on the ball and re-test 5 balls.","CN":"用瞄准棒把试挥区与实际挥杆区分开，试挥 3 次 → 只看球上一点打 5 球复测。"},"tool":{"KR":"에이밍 스틱","EN":"Alignment stick","CN":"瞄准棒"}}},"slice":{"name":{"KR":"슬라이스","EN":"Slice","CN":"右曲"},"def":{"KR":"페이스가 패스보다 크게 열렸다.","EN":"The face is open to the path.","CN":"杆面相对路径大幅打开。"},"priority":{"KR":["오른팔에 과도한 힘이 들어가는가 — 때리려는 오른팔 주도","잡아 치는 치킨윙으로 헤드가 열리는가","몸만 빠르고 팔이 늦게 따라오는가"],"EN":["Is the trail arm overactive — hitting instead of throwing?","Does a steering chicken wing leave the face open?","Is the body fast while the arms lag behind?"],"CN":["右臂是否过度用力 —— 右手主导“打”球？","是否因“抓着打”的鸡翅让杆面打开？","是否身体快而手臂跟不上？"]},"principles":{"KR":["정면 또는 왼쪽으로 출발해 오른쪽으로 크게 휜다.","아웃-인 패스 + 패스보다 열린 페이스가 슬라이스를 만든다.","볼을 때리지 말고 던져야 오른팔이 펴지며 내려온다."],"EN":["Starts center or left, then curves hard right.","An out-to-in path with a face open to that path makes the slice.","Throw the club instead of hitting the ball — the trail arm extends rather than strikes."],"CN":["出球正中或偏左，再大幅向右弯。","由外向内的路径 + 相对路径打开的杆面，造成右曲。","不要“打”球，要“抛”球 —— 右臂伸展着落下。"]},"drill":{"name":{"KR":"메디신볼을 왼발 앞으로 던지기","EN":"Throw a medicine ball to the lead foot","CN":"把药球抛向前脚前方"},"steps":{"KR":"백스윙 자세에서 하체부터 회전하며 오른팔로 공을 왼발 앞 지면에 던지기 8~10회 → 같은 느낌으로 클럽 하프 스윙 5볼 검사.","EN":"From a backswing posture, rotate from the lower body and throw the ball with the trail arm to the ground in front of the lead foot, 8–10 reps → carry the feel into 5 half-swing shots.","CN":"摆出上杆姿势，从下半身开始旋转，用右臂把球抛向前脚前方的地面 8~10 次 → 带着同样的感觉做半挥杆 5 球复测。"},"tool":{"KR":"메디신볼(가벼운 무게)","EN":"Medicine ball (light)","CN":"药球（轻重量）"}}},"hook":{"name":{"KR":"훅","EN":"Hook","CN":"左曲"},"def":{"KR":"페이스가 패스보다 크게 닫혔다.","EN":"The face is closed to the path.","CN":"杆面相对路径大幅关闭。"},"priority":{"KR":["왼팔에 힘이 빠져 굽는가 — 왼손 세 손가락 압력(P1)","손목을 과하게 쓰는가 — 오른팔꿈치 조기 폄","왼쪽 어깨가 막히는가"],"EN":["Does the lead arm lose pressure and fold (P1 — lead-hand three-finger pressure)?","Are the hands overactive — trail elbow straightening early?","Is the lead shoulder blocked?"],"CN":["左臂是否泄力弯曲 —— 左手三指压力（P1）？","手腕是否过度使用 —— 右肘过早伸直？","前肩是否被锁住？"]},"principles":{"KR":["왼쪽으로 크게 휜다. 낮게 감기는 볼이 섞인다.","페이스가 패스보다 닫혀 맞으면 훅이 된다.","왼손 세 손가락(P1)과 왼팔의 리드가 사라지면 오른손이 페이스를 덮는다."],"EN":["Curves hard left, often low.","A face closed to the path makes the hook.","When lead-hand pressure (P1) and the lead arm’s lead are lost, the trail hand rolls the face shut."],"CN":["大幅向左弯，常伴有低飞而急弯的球。","杆面相对路径关闭，就会打左曲。","左手三指（P1）与左臂的引领消失，右手就会盖住杆面。"]},"drill":{"name":{"KR":"클럽을 거꾸로 잡고 왼팔 리드로 피니시","EN":"Upside-down club, lead-arm finish","CN":"球杆倒握，左臂引领收杆"},"steps":{"KR":"헤드 쪽을 잡아 가볍게 만든 클럽으로 왼팔을 편 채 왼팔이 주도하는 스윙을 피니시까지 10회 → 같은 느낌으로 하프 스윙 → 풀 스윙 5볼 검사.","EN":"Hold the club by the head so it is light, swing 10 times with the lead arm extended and leading to the finish → carry the feel into half swings → re-test 5 full shots.","CN":"握住杆头一侧使球杆变轻，左臂伸直并由左臂引领挥至收杆 10 次 → 带着同样的感觉做半挥杆 → 5 球复测。"},"tool":{"KR":"클럽(거꾸로 잡기)","EN":"Club (held upside down)","CN":"球杆（倒握）"}}},"push":{"name":{"KR":"푸시","EN":"Push","CN":"右推"},"def":{"KR":"볼은 휘지 않고 오른쪽으로 곧게 간다. 페이스와 패스가 함께 오른쪽을 향했다.","EN":"The ball flies straight right — face and path both point right.","CN":"球不弯曲、笔直向右。杆面与路径一起指向右侧。"},"priority":{"KR":["테이크백이 몸 뒤(안쪽)로 빠지는가 — 갇힘형","다운스윙에서 회전 대신 옆으로 슬라이드하는가","왼 겨드랑이 압력(P4)이 풀리는가"],"EN":["Does the takeaway drop behind you (trapped)?","Does the downswing slide instead of turning?","Does lead-armpit pressure (P4) release?"],"CN":["上杆是否向身体后方（内侧）掉落而被夹住？","下杆是否滑动而非转动？","左侧腋下压力（P4）是否松开？"]},"principles":{"KR":["볼이 오른쪽으로 곧게 가거나, 손이 돌아가면 푸시 훅이 된다.","인-아웃 패스와 오른쪽을 보는 페이스가 함께 만든다.","테이크백이 안쪽으로 갇히면 다운스윙에서 팔이 몸 뒤에서만 나온다."],"EN":["The ball flies straight right, or becomes a push hook if the hands turn over.","An in-to-out path with the face also right produces it.","When the takeaway is trapped inside, the arms can only come from behind in the downswing."],"CN":["球笔直向右；若手翻转就会变成右推左曲。","由内向外的路径与同样朝向右侧的杆面共同造成。","上杆被夹在内侧，下杆时手臂只能从身后出来。"]},"drill":{"name":{"KR":"밴드 셋업과 테이크백","EN":"Band setup and takeaway","CN":"弹力带站位与上杆"},"steps":{"KR":"밴드로 양팔을 연결해 겨드랑이 압력을 느끼고, 압력을 유지한 채 클럽을 몸 뒤가 아니라 ‘바로’ 빼는 테이크백 10회 → 5볼 검사.","EN":"Connect both arms with a band and feel the armpit pressure; keep it and take the club away ‘straight’, not behind you, 10 reps → re-test 5 balls.","CN":"用弹力带连接双臂，感受腋下压力；保持压力，把球杆“直接”向后引而不是落向身后，10 次 → 5 球复测。"},"tool":{"KR":"밴드","EN":"Band","CN":"弹力带"}}},"pull":{"name":{"KR":"풀","EN":"Pull","CN":"左拉"},"def":{"KR":"볼은 휘지 않고 왼쪽으로 곧게 간다. 페이스와 패스가 함께 왼쪽을 향했다.","EN":"The ball flies straight left — face and path both point left.","CN":"球不弯曲、笔直向左。杆面与路径一起指向左侧。"},"priority":{"KR":["백스윙에서 골반이 오른쪽으로 밀리는가 — 스웨이","오른팔·승모근·목에 힘이 들어가는가","골반과 어깨가 분리되지 않고 통으로 회전하는가","테이크백이 처진 뒤 덮어치는가"],"EN":["Does the pelvis slide right in the backswing (sway)?","Is there tension in the trail arm, trapezius and neck?","Do pelvis and shoulders turn as one block?","Do the arms drop behind and come over the top?"],"CN":["上杆时骨盆是否向右移动（横移）？","右臂、斜方肌、颈部是否用力？","骨盆与肩膀是否作为一个整体一起转动？","上杆塌陷后是否从外向内盖打（over the top）？"]},"principles":{"KR":["볼이 왼쪽으로 곧게 가고, 탄도가 낮고 거리가 짧다.","아웃-인 패스와 왼쪽을 보는 페이스가 함께 만든다.","백스윙에서 골반이 밀리면 왼쪽에 공간이 생겨 상체가 그 공간으로 덮는다."],"EN":["The ball goes straight left, with a lower flight and less distance.","An out-to-in path with the face also left produces it.","When the pelvis slides right in the backswing, space opens on the left and the upper body falls into it."],"CN":["球笔直向左，弹道偏低、距离缩短。","由外向内的路径与同样朝向左侧的杆面共同造成。","上杆骨盆右移，左侧出现空隙，上半身就向那里盖下来。"]},"drill":{"name":{"KR":"오른다리 버티기","EN":"Brace the trail leg","CN":"右腿撑住"},"steps":{"KR":"밴드로 골반을 타깃 쪽으로 당겨 주며 백스윙에서 오른다리로 버티는 느낌 10회 → 5볼 검사. 혼자 할 때는 오른다리에 체중을 남긴 채 백스윙 10회.","EN":"With a band pulling the pelvis toward the target (alone: keep the weight on the trail leg), rehearse a backswing that braces against the trail leg, 10 reps → re-test 5 balls.","CN":"用弹力带把骨盆向目标方向拉住（独自练习时把重心留在右腿），在上杆时用右腿撑住，10 次 → 5 球复测。"},"tool":{"KR":"밴드","EN":"Band","CN":"弹力带"}}},"shank":{"name":{"KR":"생크","EN":"Shank","CN":"相克"},"def":{"KR":"몸과 손이 볼 쪽으로 다가가 호젤이 볼에 닿는다.","EN":"Body and hands move toward the ball and the hosel meets it.","CN":"身体与手向球靠近，杆颈碰到球。"},"priority":{"KR":["다운스윙에서 왼발(왼골반) 회전이 부족한가","임팩트 때 손과 몸의 공간이 셋업보다 멀어지는가"],"EN":["Is the lead hip / foot rotation short in the downswing?","Does the space between hands and body grow wider than at setup?"],"CN":["下杆时左腿（左骨盆）转动不足？","击球时手与身体的空间是否比站位更远？"]},"principles":{"KR":["오른쪽으로 급격히 튀어 나간다.","임팩트 때 몸이 볼 쪽으로 가까워져 호젤이 볼에 닿는다.","왼발 뒤꿈치 쪽으로 체중이 이동하지 않으면 몸이 볼 쪽으로 다가간다."],"EN":["The ball shoots sharply right.","At impact the body closes toward the ball and the hosel meets it.","If weight never moves toward the lead heel, the body drifts toward the ball."],"CN":["球会突然向右窜出。","击球时身体靠近球，杆颈碰到球。","重心没有移向左脚跟，身体就会向球靠近。"]},"drill":{"name":{"KR":"왼골반 회전과 왼발 뒤꿈치 체중","EN":"Lead-hip turn and lead-heel weight","CN":"左骨盆转动与左脚跟重心"},"steps":{"KR":"왼쪽 골반에 스틱을 대고 다운스윙에서 왼다리를 회전하며 왼발 뒤꿈치 쪽으로 체중을 보내는 연습 10회 → 5볼 검사. 피니시에서 왼발 뒤꿈치에 체중이 실렸는지 확인.","EN":"Hold a stick at the lead hip and turn the lead leg in the downswing, sending weight to the lead heel, 10 reps → re-test 5 balls. Check the lead heel carries weight in the finish.","CN":"把瞄准棒贴在左骨盆，下杆时转动左腿，把重心送往左脚跟，10 次 → 5 球复测。收杆时确认重心在左脚跟。"},"tool":{"KR":"에이밍 스틱","EN":"Alignment stick","CN":"瞄准棒"}}},"distance":{"name":{"KR":"비거리","EN":"Distance","CN":"距离"},"def":{"KR":"비거리는 근력보다 순서(키네마틱 시퀀스)와 신경계가 낼 수 있는 속도의 상한이 결정한다.","EN":"Distance is set less by muscle than by sequence (kinematic sequence) and the speed ceiling your nervous system allows.","CN":"距离与其说取决于力量，不如说取决于顺序（运动学序列）和神经系统允许的速度上限。"},"priority":{"KR":["인지 충돌(두 가지 생각)과 타깃팅 연결 부족은 아닌가","하체 → 골반 → 흉곽 → 팔 → 클럽 순서가 지켜지는가","스피드 구간(바람 소리)이 왼발 앞인가"],"EN":["Is there cognitive conflict (two thoughts) or a weak target link?","Does speed pass lower body → pelvis → thorax → arms → club?","Is the speed zone (whoosh) in front of the lead foot?"],"CN":["是否有认知冲突（两个想法）或目标连接不足？","速度是否按 下半身 → 骨盆 → 胸廓 → 手臂 → 球杆 传递？","最快点（破空声）是否在前脚前方？"]},"principles":{"KR":["비거리는 근력보다 순서와 신경계의 속도 상한이 결정한다.","신경망 활성화 → 가볍게 빠르게(멈추기) → 저항을 이기며 강하게, 세 단계로 올린다.","스피드는 왼발 앞에서 — 바람 소리로 확인한다."],"EN":["Distance is set by sequence and the nervous system’s speed ceiling more than by muscle.","Raise speed in three stages: activate the network → light and fast (with stops) → strong against resistance.","Speed happens in front of the lead foot — check with the whoosh."],"CN":["距离由顺序与神经系统的速度上限决定，而非力量。","按三步提速：激活神经通路 → 轻而快（带急停）→ 抗阻发力。","最快点在左脚前方 —— 用破空声确认。"]},"drill":{"name":{"KR":"플라잉 메트릭 + 멈추기","EN":"Flying metric + stop","CN":"飞挥棒 + 急停"},"steps":{"KR":"볼(추)이 달린 가벼운 트레이닝 클럽으로 빠르고 탄력 있게 10회 휘두르기 → 임팩트 구간에서 멈추기 10회. 충분히 워밍업하고 세트당 10회 이내, 통증이 있으면 중단.","EN":"Swing a lightweight training club fast and springy 10 times → then swing fast and stop at the impact zone, 10 times. Warm up well, keep sets to 10 reps, and stop if there is pain.","CN":"用带配重球的轻量训练棒，快速而有弹性地挥 10 次 → 在击球区间急停 10 次。充分热身，每组不超过 10 次，有疼痛立即停止。"},"tool":{"KR":"가벼운 트레이닝 클럽 · 임팩트 백","EN":"Light training club · impact bag","CN":"轻量训练棒 · 击打袋"}}},"accuracy":{"name":{"KR":"정확도","EN":"Accuracy","CN":"准确性"},"def":{"KR":"초점 시를 유지하는 능력을 키운다.","EN":"Builds the ability to hold focal vision.","CN":"提升保持焦点视觉的能力。"},"priority":{"KR":["스윙 크기를 생각이 들지 않을 만큼(50~60%) 줄였는가","초점 시가 2~3구 연속 유지되는가","정타 후 큰 스윙으로 연결했는가"],"EN":["Is the swing small enough (50–60%) that no swing thought appears?","Does focal vision hold for 2–3 balls in a row?","Did you connect back to a full swing after solid contact?"],"CN":["是否把挥杆幅度缩到不会产生想法的程度（50~60%）？","焦点视觉是否连续 2~3 球保持？","扎实击球后是否连接回大幅挥杆？"]},"principles":{"KR":["스윙이 작아지면 뇌는 동작보다 볼과 타깃에 주의를 쓸 수 있다.","작은 스윙에서 초점 시를 유지한 정타가 쌓이면 큰 스윙에서도 같은 시선과 리듬이 재현된다.","스윙은 반만. 대신 이 점 하나는 선명하게 보고 3개 연속으로 맞힌다."],"EN":["A smaller swing lets the brain spend attention on the ball and target instead of the motion.","Stacking solid contacts with focal vision in a small swing reproduces the same gaze and rhythm in a full swing.","Half the swing — but see this one point clearly and strike three in a row."],"CN":["挥杆变小，大脑才能把注意力放在球和目标上，而不是动作上。","在小挥杆中积累保持焦点视觉的扎实击球，大挥杆也能再现同样的视线与节奏。","只用一半挥杆幅度，但看清这一个点，连续打实三球。"]},"drill":{"name":{"KR":"반스윙으로 초점 시 유지","EN":"Half-swing focal vision","CN":"半挥杆保持焦点视觉"},"steps":{"KR":"50~60% 스윙으로 볼 한 점에 초점 시를 맞추고 2~3개 연속 임팩트 — 5세트. 여유가 되면 스틱 레일 반스윙·작은 타깃으로 이어간다.","EN":"At a 50–60% swing, hold focal vision on one point on the ball and strike 2–3 in a row — 5 sets. Then progress to the Alignment Rail half-swing or a small target.","CN":"以 50~60% 幅度，把焦点视觉放在球上一点，连续扎实击打 2~3 球 —— 5 组。随后可进阶到瞄准棒轨道半挥杆或小目标。"},"tool":{"KR":"에이밍 스틱 · 작은 타깃","EN":"Alignment sticks · small target","CN":"瞄准棒 · 小目标"}}}}}}</script>
+<script>
+(function () {
+  'use strict';
+
+  var dataNode = document.getElementById('gd-data');
+  var DATA = JSON.parse(dataNode.textContent);
+  var META = DATA.meta;
+  var T = DATA.t;
+  var YIPS = DATA.yips;
+  var SWING = DATA.swing;
+
+  var LANGS = ['KR', 'EN', 'CN'];
+  var DOM_KEYS = ['A', 'B', 'C', 'D'];
+  var SECTIONS = {
+    home: 's-home',
+    yips: 's-yips',
+    yipsResult: 's-yips-result',
+    swing: 's-swing',
+    swingResult: 's-swing-result'
+  };
+
+  var lang = null; /* set at the end of the language block below */
+  var screen = 'home';
+  var lastView = '';
+  var yipsState = newYipsState();
+  var swingState = newSwingState();
+  var toastTimer = null;
+
+  /* ---------- language ---------- */
+  // This entry file has its own default language (DEFAULT_LANG) and its own
+  // sessionStorage key (LANG_KEY). A switch made with the buttons is kept for
+  // this tab only, so it never changes how another entry (/en/, /zh/) opens,
+  // and nothing about the language is written to localStorage.
+  // Order: ?lang=en|kr|cn in the address  >  button switch in this tab  >  DEFAULT_LANG.
+  // The browser language is not consulted, so /en/ opens in EN and /zh/ opens
+  // in CN even on a Korean browser.
+  var DEFAULT_LANG = 'CN';
+  var LANG_KEY = 'gd_lang_zh';
+
+  function normLang(v) {
+    if (v === null || typeof v === 'undefined') return '';
+    v = String(v).toLowerCase();
+    if (v === 'en') return 'EN';
+    if (v === 'kr' || v === 'ko') return 'KR';
+    if (v === 'cn' || v === 'zh') return 'CN';
+    return '';
+  }
+  function queryLang() {
+    var search = '';
+    try { search = String(window.location.search || ''); } catch (e) { search = ''; }
+    var m = search.match(/[?&]lang=([^&#]*)/);
+    if (!m) return '';
+    var raw = m[1];
+    try { raw = decodeURIComponent(raw); } catch (e2) {}
+    return normLang(raw);
+  }
+  function dropLangQuery() {
+    try {
+      if (!/[?&]lang=/.test(String(window.location.search || ''))) return;
+      if (!window.history || !window.history.replaceState) return;
+      var u = new URL(window.location.href);
+      u.searchParams.delete('lang');
+      window.history.replaceState(null, '', u.pathname + (u.search || '') + (u.hash || ''));
+    } catch (e) {}
+  }
+  function pickLang() {
+    var q = queryLang();
+    if (q && LANGS.indexOf(q) !== -1) return q;
+    try {
+      var saved = normLang(window.sessionStorage.getItem(LANG_KEY));
+      if (saved && LANGS.indexOf(saved) !== -1) return saved;
+    } catch (e) {}
+    return DEFAULT_LANG;
+  }
+  lang = pickLang();
+  function t() { return T[lang]; }
+
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* ---------- storage (separate key per value; written only on completion) ---------- */
+  function storeGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function storeSet(key, val) {
+    try { window.localStorage.setItem(key, String(val)); } catch (e) {}
+  }
+
+  function getLastYips() {
+    var date = storeGet('gd_yips_date');
+    if (!date) return null;
+    var score = parseInt(storeGet('gd_yips_score'), 10);
+    var bandLevel = parseInt(storeGet('gd_yips_band'), 10);
+    return {
+      date: date,
+      score: isNaN(score) ? null : score,
+      bandLevel: isNaN(bandLevel) ? null : bandLevel,
+      type: storeGet('gd_yips_type') || '',
+      top: storeGet('gd_yips_top') || ''
+    };
+  }
+  function saveLastYips(r) {
+    storeSet('gd_yips_date', yipsState.date);
+    storeSet('gd_yips_score', r.total);
+    storeSet('gd_yips_band', r.band.level);
+    storeSet('gd_yips_type', r.type);
+    storeSet('gd_yips_top', r.top);
+  }
+  function getLastSwing() {
+    var date = storeGet('gd_swing_date');
+    if (!date) return null;
+    return {
+      date: date,
+      patternId: storeGet('gd_swing_pattern') || '',
+      faultId: storeGet('gd_swing_fault') || ''
+    };
+  }
+  function saveLastSwing(r) {
+    storeSet('gd_swing_date', swingState.date);
+    storeSet('gd_swing_pattern', r.kind === 'pattern' ? r.patternId : '');
+    storeSet('gd_swing_fault', r.faultId);
+  }
+
+  /* ---------- dates ---------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function showDate(iso) {
+    if (!iso) return '';
+    if (lang === 'KR') return String(iso).replace(/-/g, '.');
+    if (lang === 'CN') {
+      var p = String(iso).split('-');
+      if (p.length === 3) return p[0] + '年' + parseInt(p[1], 10) + '月' + parseInt(p[2], 10) + '日';
+    }
+    return String(iso);
+  }
+
+  /* ---------- state ---------- */
+  function newYipsState() {
+    return { idx: 0, answers: [null, null, null, null, null, null, null, null, null, null, null, null], result: null, prev: null, date: '' };
+  }
+  function newSwingState() {
+    return { step: 1, kind: null, patternId: null, faultId: null, impact: [], body: null, brain: [], result: null, prev: null, date: '' };
+  }
+  function toggleIn(arr, id) {
+    var i = arr.indexOf(id);
+    if (i === -1) arr.push(id); else arr.splice(i, 1);
+  }
+
+  /* ---------- scoring ---------- */
+  function bandFor(score) {
+    for (var i = 0; i < YIPS.bands.length; i++) {
+      var b = YIPS.bands[i];
+      if (score >= b.min && score <= b.max) return b;
+    }
+    return YIPS.bands[YIPS.bands.length - 1];
+  }
+  function scoreYips(answers) {
+    var dom = { A: 0, B: 0, C: 0, D: 0 };
+    for (var i = 0; i < YIPS.items.length; i++) {
+      var v = answers[i];
+      if (typeof v === 'number') dom[YIPS.items[i].d] += v;
+    }
+    var total = dom.A + dom.B + dom.C + dom.D;
+    var order = DOM_KEYS.slice().sort(function (a, b) { return dom[b] - dom[a]; });
+    var top = order[0];
+    var type = top;
+    if (dom[top] === 0) type = 'NONE';
+    else if (dom[order[0]] - dom[order[1]] <= 2) type = 'SPREAD';
+    return { dom: dom, total: total, band: bandFor(total), type: type, top: top };
+  }
+
+  /* ---------- swing helpers ---------- */
+  function patternById(id) {
+    for (var i = 0; i < SWING.patterns.length; i++) {
+      if (SWING.patterns[i].id === id) return SWING.patterns[i];
+    }
+    return null;
+  }
+  function patternAt(row, col) {
+    for (var i = 0; i < SWING.patterns.length; i++) {
+      var p = SWING.patterns[i];
+      if (p.row === row && p.col === col) return p;
+    }
+    return null;
+  }
+  function impactLabel(id) {
+    for (var i = 0; i < SWING.impacts.length; i++) if (SWING.impacts[i].id === id) return SWING.impacts[i].label[lang];
+    return id;
+  }
+  function bodyLabel(id) {
+    for (var i = 0; i < SWING.bodies.length; i++) if (SWING.bodies[i].id === id) return SWING.bodies[i].label[lang];
+    return id;
+  }
+  function brainItemLabel(id) {
+    for (var g = 0; g < SWING.brainGroups.length; g++) {
+      var items = SWING.brainGroups[g].items;
+      for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i].label[lang];
+    }
+    return id;
+  }
+  function buildSwingResult() {
+    return {
+      kind: swingState.kind,
+      patternId: swingState.kind === 'pattern' ? swingState.patternId : null,
+      faultId: swingState.faultId,
+      impact: swingState.impact.slice(),
+      body: swingState.body,
+      brain: swingState.brain.slice()
+    };
+  }
+  function swingPatternFull(R) {
+    if (R.kind === 'pattern') {
+      var p = patternById(R.patternId);
+      if (p) return p.full[lang];
+    }
+    var f = SWING.faults[R.faultId];
+    return f ? f.name[lang] : '';
+  }
+  function swingRead(R) {
+    if (R.kind === 'pattern') {
+      var p = patternById(R.patternId);
+      if (p) return p.read[lang];
+    }
+    var f = SWING.faults[R.faultId];
+    return f ? f.def[lang] : '';
+  }
+  function swingRecordLabel(rec) {
+    if (!rec) return '';
+    if (rec.patternId) {
+      var p = patternById(rec.patternId);
+      if (p) return p.full[lang];
+    }
+    var f = SWING.faults[rec.faultId];
+    return f ? f.name[lang] : '';
+  }
+
+  /* ---------- radar ---------- */
+  function polar(cx, cy, r, deg) {
+    var a = deg * Math.PI / 180;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  }
+  function radarSVG(dom) {
+    var cx = 150, cy = 150, R = 92;
+    var angles = { A: -90, B: 0, C: 90, D: 180 };
+    function ring(r) {
+      return DOM_KEYS.map(function (k) {
+        var pt = polar(cx, cy, r, angles[k]);
+        return pt[0].toFixed(1) + ',' + pt[1].toFixed(1);
+      }).join(' ');
+    }
+    var shape = DOM_KEYS.map(function (k) {
+      var pt = polar(cx, cy, R * dom[k] / 9, angles[k]);
+      return pt[0].toFixed(1) + ',' + pt[1].toFixed(1);
+    }).join(' ');
+    var dots = DOM_KEYS.map(function (k) {
+      var pt = polar(cx, cy, R * dom[k] / 9, angles[k]);
+      return '<circle cx="' + pt[0].toFixed(1) + '" cy="' + pt[1].toFixed(1) + '" r="3.6" fill="#123026"/>';
+    }).join('');
+    var topPt = polar(cx, cy, R, -90);
+    var rightPt = polar(cx, cy, R, 0);
+    var bottomPt = polar(cx, cy, R, 90);
+    var leftPt = polar(cx, cy, R, 180);
+    var labels =
+      '<text x="' + cx + '" y="32" text-anchor="middle"><tspan class="rl">A</tspan><tspan class="rs" dx="3">' + dom.A + '/9</tspan></text>' +
+      '<text x="' + (rightPt[0] + 14) + '" y="' + (rightPt[1] + 6) + '" text-anchor="start"><tspan class="rl">B</tspan><tspan class="rs" dx="3">' + dom.B + '/9</tspan></text>' +
+      '<text x="' + cx + '" y="' + (bottomPt[1] + 30) + '" text-anchor="middle"><tspan class="rl">C</tspan><tspan class="rs" dx="3">' + dom.C + '/9</tspan></text>' +
+      '<text x="' + (leftPt[0] - 14) + '" y="' + (leftPt[1] + 6) + '" text-anchor="end"><tspan class="rl">D</tspan><tspan class="rs" dx="3">' + dom.D + '/9</tspan></text>';
+    return '<svg class="radar" viewBox="0 0 300 300" role="img" aria-label="' + esc(t().yipsDomainChart) + '">' +
+      '<polygon points="' + ring(R) + '" fill="none" stroke="rgba(18,48,38,.18)" stroke-width="1"/>' +
+      '<polygon points="' + ring(R * 2 / 3) + '" fill="none" stroke="rgba(18,48,38,.13)" stroke-width="1"/>' +
+      '<polygon points="' + ring(R / 3) + '" fill="none" stroke="rgba(18,48,38,.13)" stroke-width="1"/>' +
+      '<line x1="' + topPt[0].toFixed(1) + '" y1="' + topPt[1].toFixed(1) + '" x2="' + bottomPt[0].toFixed(1) + '" y2="' + bottomPt[1].toFixed(1) + '" stroke="rgba(18,48,38,.15)" stroke-width="1"/>' +
+      '<line x1="' + leftPt[0].toFixed(1) + '" y1="' + leftPt[1].toFixed(1) + '" x2="' + rightPt[0].toFixed(1) + '" y2="' + rightPt[1].toFixed(1) + '" stroke="rgba(18,48,38,.15)" stroke-width="1"/>' +
+      '<polygon points="' + shape + '" fill="rgba(184,149,78,.30)" stroke="#8A6A2E" stroke-width="2" stroke-linejoin="round"/>' +
+      dots + labels + '</svg>';
+  }
+
+  /* ---------- home ---------- */
+  function homeHTML() {
+    var TXT = t();
+    var lastY = getLastYips();
+    var lastS = getLastSwing();
+    var rows = '';
+    if (lastY) {
+      var bl = (lastY.bandLevel !== null && YIPS.bands[lastY.bandLevel]) ? YIPS.bands[lastY.bandLevel] : null;
+      var typeName = (lastY.type && YIPS.types[lastY.type]) ? YIPS.types[lastY.type].name[lang] : '';
+      var val = showDate(lastY.date) + ' · S-Lite ' + (lastY.score === null ? '—' : lastY.score) + '/36';
+      if (bl) val += ' · ' + bl.label;
+      if (typeName) val += ' · ' + typeName;
+      rows += '<div class="last-row"><span class="last-track">' + esc(TXT.lastYipsLabel) + '</span><span class="last-val">' + esc(val) + '</span></div>';
+    }
+    if (lastS) {
+      rows += '<div class="last-row"><span class="last-track">' + esc(TXT.lastSwingLabel) + '</span><span class="last-val">' + esc(showDate(lastS.date) + ' · ' + swingRecordLabel(lastS)) + '</span></div>';
+    }
+    var lastHtml = rows ? rows : '<p class="last-none">' + esc(TXT.lastNone) + '</p>';
+    return `
+      <div class="sheet">
+        <h1 class="home-title">${esc(TXT.homeTitle)}</h1>
+        <p class="lead">${esc(TXT.homeLead)}</p>
+        <div class="tracks">
+          <button class="track" type="button" data-act="start-yips">
+            <span class="track-no" aria-hidden="true">01</span>
+            <span class="track-name">${esc(TXT.trackA.name)}</span>
+            <span class="track-meta">${esc(TXT.trackA.meta)}</span>
+            <span class="track-desc">${esc(TXT.trackA.desc)}</span>
+            <span class="track-cta">${esc(TXT.trackA.cta)} <span aria-hidden="true">→</span></span>
+          </button>
+          <button class="track" type="button" data-act="start-swing">
+            <span class="track-no" aria-hidden="true">02</span>
+            <span class="track-name">${esc(TXT.trackB.name)}</span>
+            <span class="track-meta">${esc(TXT.trackB.meta)}</span>
+            <span class="track-desc">${esc(TXT.trackB.desc)}</span>
+            <span class="track-cta">${esc(TXT.trackB.cta)} <span aria-hidden="true">→</span></span>
+          </button>
+        </div>
+        <section class="last" aria-labelledby="last-h">
+          <h2 class="sec-label" id="last-h">${esc(TXT.lastTitle)}</h2>
+          ${lastHtml}
+          <p class="fine">${esc(TXT.lastHint)}</p>
+        </section>
+      </div>`;
+  }
+
+  /* ---------- Track A quiz ---------- */
+  function yipsQuizHTML() {
+    var TXT = t();
+    var i = yipsState.idx;
+    var item = YIPS.items[i];
+    var scale = YIPS.scale[lang];
+    var opts = '';
+    for (var v = 0; v < 4; v++) {
+      var on = yipsState.answers[i] === v;
+      opts += `<button class="opt${on ? ' is-on' : ''}" type="button" data-act="yips-answer" data-v="${v}" aria-pressed="${on ? 'true' : 'false'}">
+        <span class="opt-num" aria-hidden="true">${v}</span><span class="opt-label">${esc(scale[v])}</span></button>`;
+    }
+    var pct = ((i + 1) / YIPS.items.length * 100).toFixed(1);
+    return `
+      <div class="sheet">
+        <div class="quiz-top">
+          <button class="linkbtn" type="button" data-act="go-home">← ${esc(TXT.yipsHome)}</button>
+          <span class="count" aria-hidden="true">${i + 1} / ${YIPS.items.length}</span>
+        </div>
+        <div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="${YIPS.items.length}" aria-valuenow="${i + 1}" aria-label="${esc(TXT.yipsSub)}"><span style="width:${pct}%"></span></div>
+        <p class="quiz-title">${esc(TXT.yipsTitle)}</p>
+        <p class="quiz-sub">${esc(TXT.yipsSub)}</p>
+        <div class="qcard">
+          <span class="domain-chip">${esc(item.d)} · ${esc(YIPS.domains[item.d].name[lang])}</span>
+          <p class="qtext">${esc(item.q[lang])}</p>
+        </div>
+        <p class="prompt">${esc(TXT.yipsPrompt)}</p>
+        <div class="options" role="group" aria-label="${esc(TXT.yipsPrompt)}">${opts}</div>
+        <div class="quiz-foot">
+          <button class="btn ghost" type="button" data-act="yips-back"${i === 0 ? ' disabled' : ''}>← ${esc(TXT.yipsBack)}</button>
+        </div>
+      </div>`;
+  }
+
+  function yipsCompareHTML(prev, R) {
+    if (!prev) return '';
+    var TXT = t();
+    var diff = prev.score === null ? null : (R.total - prev.score);
+    var diffTxt = '';
+    if (diff === 0) diffTxt = TXT.yipsDiffSame;
+    else if (diff > 0) diffTxt = TXT.yipsDiffUp.replace('{n}', String(diff));
+    else if (diff < 0) diffTxt = TXT.yipsDiffDown.replace('{n}', String(Math.abs(diff)));
+    var line = showDate(prev.date) + ' · ' + (prev.score === null ? '—' : prev.score) + '/36 → ' + TXT.today + ' ' + R.total + '/36';
+    if (diffTxt) line += ' · ' + diffTxt;
+    var extra = '';
+    if (prev.top && prev.top !== R.top) extra = '<br>' + esc(TXT.yipsTopChange.replace('{a}', prev.top).replace('{b}', R.top));
+    return `<div class="compare"><strong>${esc(TXT.yipsComparePrefix)}</strong>${esc(line)}${extra}</div>`;
+  }
+
+  function yipsResultHTML() {
+    var TXT = t();
+    var R = yipsState.result;
+    if (!R) return '';
+    var band = R.band;
+    var type = YIPS.types[R.type];
+    var dom = R.dom;
+    var bars = DOM_KEYS.map(function (k) {
+      var d = YIPS.domains[k];
+      var w = Math.round(dom[k] / 9 * 100);
+      return `<div class="drow">
+        <span class="dletter" aria-hidden="true">${k}</span>
+        <span class="dname">${esc(d.name[lang])}<small>${esc(d.desc[lang])}</small></span>
+        <span class="dbar" aria-hidden="true"><span style="width:${w}%"></span></span>
+        <span class="dscore">${dom[k]}<small>/9</small></span>
+      </div>`;
+    }).join('');
+    var r4 = YIPS.protocol.map(function (p) {
+      return `<li><span class="r4n" aria-hidden="true">${p.n}</span><div><p class="r4k">${esc(p.key)}</p><p class="r4b">${esc(p.body[lang])}</p></div><span class="r4t">${esc(p.time[lang])}</span></li>`;
+    }).join('');
+    var safety = YIPS.safety[lang].map(function (s) { return `<li>${esc(s)}</li>`; }).join('');
+    var shareText = getShareYips();
+    var compare = yipsCompareHTML(yipsState.prev, R);
+    return `
+      <div class="sheet">
+        <div class="result-top">
+          <button class="linkbtn" type="button" data-act="go-home">← ${esc(TXT.home)}</button>
+        </div>
+        <h1 class="r-title">${esc(TXT.yipsResultTitle)}</h1>
+        <p class="r-sub">${esc(TXT.yipsTitle)} · ${esc(TXT.yipsSub)}</p>
+
+        <div class="score-hero">
+          <div class="score-block">
+            <p class="lbl">${esc(TXT.yipsScoreLabel)}</p>
+            <p class="bignum">${R.total}<span class="outof">${esc(TXT.yipsScoreOut)}</span></p>
+            <p class="band-line"><span class="band-tag">${esc(band.label)} · ${esc(band.range)}</span></p>
+            <p class="band-state">${esc(band.state[lang])}</p>
+            <p class="band-path"><span>${esc(TXT.yipsBandPathLabel)}</span>${esc(band.path[lang])}</p>
+          </div>
+          <div class="chart">
+            ${radarSVG(dom)}
+            <p class="chart-cap">${esc(TXT.yipsDomainChart)}</p>
+          </div>
+        </div>
+
+        <div class="bars">${bars}</div>
+
+        <section class="typepanel">
+          <p class="tp-label">${esc(TXT.yipsTypeLabel)} · ${esc(TXT.yipsHighestLabel)} ${R.top}</p>
+          <h2 class="tp-name">${esc(type.name[lang])}</h2>
+          <p class="tp-trait">${esc(type.trait[lang])}</p>
+          <p class="tp-start"><span>${esc(TXT.yipsStartLabel)}</span>${esc(type.first[lang])}</p>
+        </section>
+
+        <h2 class="h2">${esc(TXT.yipsProtocolTitle)}</h2>
+        <p class="fine">${esc(TXT.yipsProtocolSub)}</p>
+        <ol class="r4">${r4}</ol>
+
+        ${compare}
+        <p class="fine">${esc(TXT.yipsTip)}</p>
+
+        <div class="share">
+          <button class="btn solid" type="button" data-act="copy-yips">${esc(TXT.yipsShareBtn)}</button>
+          <details class="share-more"><summary>${esc(TXT.yipsShareMore)}</summary><pre id="share-yips">${esc(shareText)}</pre></details>
+        </div>
+
+        <div class="ctas">
+          <a class="cta cta-free" href="${esc(META.links.yipsFree[lang])}" target="_blank" rel="noopener"><span>${esc(TXT.yipsCtaFree)}</span><span class="cta-sub">${esc(TXT.yipsCtaFreeSub)}</span></a>
+          <div class="cta-paid">
+            <p class="cp-title">${esc(TXT.yipsCtaPaidTitle)}</p>
+            <p class="cp-note">${esc(TXT.yipsCtaPaidNote)}</p>
+            <a class="btn gold" href="${esc(META.links.yipsPaid[lang])}" target="_blank" rel="noopener">${esc(TXT.yipsCtaPaidBtn)}</a>
+            <p class="cp-price">${esc(TXT.yipsCtaPaidPrice)}</p>
+          </div>
+        </div>
+
+        <details class="safety">
+          <summary>${esc(TXT.yipsSafetySummary)}</summary>
+          <ul>${safety}</ul>
+        </details>
+
+        <div class="actions">
+          <button class="btn ghost" type="button" data-act="yips-redo">${esc(TXT.yipsRedo)}</button>
+          <button class="linkbtn" type="button" data-act="go-home">${esc(TXT.home)}</button>
+        </div>
+      </div>`;
+  }
+
+  /* ---------- Track B quiz ---------- */
+  function swingQuizHTML() {
+    var TXT = t();
+    var step = swingState.step;
+    var body = '';
+    if (step === 1) {
+      var cells = '';
+      for (var r = 0; r < 3; r++) {
+        cells += '<div class="fg-row">' + esc(TXT.swingGridRows[r]) + '</div>';
+        for (var c = 0; c < 3; c++) {
+          var p = patternAt(r, c);
+          var on = swingState.kind === 'pattern' && swingState.patternId === p.id;
+          cells += `<button class="fg-cell${on ? ' is-on' : ''}" type="button" data-act="swing-pick-pattern" data-id="${p.id}" aria-pressed="${on ? 'true' : 'false'}">${esc(p.name[lang])}</button>`;
+        }
+      }
+      var strikes = SWING.strike.map(function (id) {
+        var f = SWING.faults[id];
+        var onS = swingState.kind === 'strike' && swingState.faultId === id;
+        return `<button class="chip${onS ? ' is-on' : ''}" type="button" data-act="swing-pick-strike" data-id="${id}" aria-pressed="${onS ? 'true' : 'false'}">${esc(f.name[lang])}</button>`;
+      }).join('');
+      body = `
+        <div class="qcard">
+          <p class="qtext">${esc(TXT.swingStep1Title)}</p>
+        </div>
+        <p class="prompt">${esc(TXT.swingStep1Note)}</p>
+        <div class="flight-grid" role="group" aria-label="${esc(TXT.swingStep1Title)}">
+          <div class="fg-corner">${esc(TXT.swingGridCorner)}</div>
+          ${TXT.swingGridCols.map(function (x) { return '<div class="fg-col">' + esc(x) + '</div>'; }).join('')}
+          ${cells}
+        </div>
+        <p class="strike-head">${esc(TXT.swingStrikeHead)}</p>
+        <div class="chips" role="group" aria-label="${esc(TXT.swingStrikeHead)}">${strikes}</div>
+        <p class="fine">${esc(TXT.swingStep1Tap)}</p>`;
+    } else if (step === 2) {
+      var impacts = SWING.impacts.map(function (it) {
+        var onI = swingState.impact.indexOf(it.id) !== -1;
+        return `<button class="chip${onI ? ' is-on' : ''}" type="button" data-act="swing-toggle-impact" data-id="${it.id}" aria-pressed="${onI ? 'true' : 'false'}">${esc(it.label[lang])}</button>`;
+      }).join('');
+      body = `
+        <div class="qcard">
+          <p class="qtext">${esc(TXT.swingStep2Title)}</p>
+        </div>
+        <p class="prompt">${esc(TXT.swingStep2Note)}</p>
+        <div class="chips" role="group" aria-label="${esc(TXT.swingStep2Title)}">${impacts}</div>`;
+    } else if (step === 3) {
+      var bodies = SWING.bodies.map(function (it) {
+        var onB = swingState.body === it.id;
+        return `<button class="chip wide${onB ? ' is-on' : ''}" type="button" data-act="swing-pick-body" data-id="${it.id}" aria-pressed="${onB ? 'true' : 'false'}">${esc(it.label[lang])}</button>`;
+      }).join('');
+      body = `
+        <div class="qcard">
+          <p class="qtext">${esc(TXT.swingStep3Title)}</p>
+        </div>
+        <p class="prompt">${esc(TXT.swingStep3Note)}</p>
+        <div class="chips col" role="group" aria-label="${esc(TXT.swingStep3Title)}">${bodies}</div>`;
+    } else {
+      var groups = SWING.brainGroups.map(function (g) {
+        var chips = g.items.map(function (it) {
+          var onBr = swingState.brain.indexOf(it.id) !== -1;
+          return `<button class="chip${onBr ? ' is-on' : ''}" type="button" data-act="swing-toggle-brain" data-id="${it.id}" aria-pressed="${onBr ? 'true' : 'false'}">${esc(it.label[lang])}</button>`;
+        }).join('');
+        return `<div class="bgroup"><p class="bgroup-label">${esc(g.label[lang])}</p><div class="chips">${chips}</div></div>`;
+      }).join('');
+      body = `
+        <div class="qcard">
+          <p class="qtext">${esc(TXT.swingStep4Title)}</p>
+        </div>
+        <p class="prompt">${esc(TXT.swingStep4Note)}</p>
+        ${groups}`;
+    }
+    var pct = (step / 4 * 100).toFixed(1);
+    var backBtn = step > 1
+      ? `<button class="btn ghost" type="button" data-act="swing-back">← ${esc(TXT.swingBack)}</button>`
+      : '<span></span>';
+    var nextBtn = step < 4
+      ? `<button class="btn solid" type="button" data-act="swing-next">${esc(TXT.swingNext)} →</button>`
+      : `<button class="btn solid" type="button" data-act="swing-finish">${esc(TXT.swingFinish)} →</button>`;
+    var footRight = step === 1
+      ? ''
+      : `<div class="foot-right">
+            <button class="linkbtn" type="button" data-act="swing-skip">${esc(TXT.swingSkip)}</button>
+            ${nextBtn}
+          </div>`;
+    return `
+      <div class="sheet">
+        <div class="quiz-top">
+          <button class="linkbtn" type="button" data-act="go-home">← ${esc(TXT.swingHome)}</button>
+          <span class="count" aria-hidden="true">${step} / 4</span>
+        </div>
+        <div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${step}" aria-label="${esc(TXT.swingTitle)}"><span style="width:${pct}%"></span></div>
+        <p class="quiz-title">${esc(TXT.swingTitle)}</p>
+        <p class="quiz-sub">${esc(TXT.swingSub)}</p>
+        ${body}
+        <div class="quiz-foot">
+          ${backBtn}
+          ${footRight}
+        </div>
+      </div>`;
+  }
+
+  function swingCompareHTML(prev, R) {
+    if (!prev) return '';
+    var TXT = t();
+    var prevLabel = swingRecordLabel(prev);
+    var nowLabel = swingPatternFull(R);
+    var same = (prev.faultId === R.faultId) && ((prev.patternId || '') === (R.kind === 'pattern' ? R.patternId : ''));
+    var line = showDate(prev.date) + ': ' + prevLabel + ' → ' + TXT.today + ': ' + nowLabel + ' · ' + (same ? TXT.swingCompareSame : TXT.swingCompareChanged);
+    return `<div class="compare"><strong>${esc(TXT.swingComparePrefix)}</strong>${esc(line)}</div>`;
+  }
+
+  function swingResultHTML() {
+    var TXT = t();
+    var R = swingState.result;
+    if (!R) return '';
+    var fault = SWING.faults[R.faultId];
+    if (!fault) return '';
+    var patFull = swingPatternFull(R);
+    var read = swingRead(R);
+    var picksImpact = R.impact.map(impactLabel).join(' · ') || '—';
+    var picksBody = R.body ? bodyLabel(R.body) : '—';
+    var picksBrain = R.brain.map(brainItemLabel).join(' · ') || '—';
+    var priorities = fault.priority[lang].map(function (p) { return `<li>${esc(p)}</li>`; }).join('');
+    var principles = fault.principles[lang].map(function (p, i) {
+      return `<li><span class="pnum" aria-hidden="true">0${i + 1}</span><span>${esc(p)}</span></li>`;
+    }).join('');
+    var shareText = getShareSwing();
+    var compare = swingCompareHTML(swingState.prev, R);
+    return `
+      <div class="sheet">
+        <div class="result-top">
+          <button class="linkbtn" type="button" data-act="go-home">← ${esc(TXT.home)}</button>
+        </div>
+        <h1 class="r-title">${esc(TXT.swingResultTitle)}</h1>
+        <p class="r-sub">${esc(TXT.swingTitle)} · ${esc(TXT.swingSub)}</p>
+
+        <p class="lbl">${esc(TXT.swingPatternLabel)}</p>
+        <h2 class="pattern-name">${esc(patFull)}</h2>
+        <p class="read">${esc(read)}</p>
+        <p class="fine def">${esc(TXT.swingDefLabel)}: ${esc(fault.def[lang])}</p>
+
+        <section class="panel">
+          <h3 class="panel-title">${esc(TXT.swingPriorityTitle)}</h3>
+          <ol class="priority">${priorities}</ol>
+          <div class="picks">
+            <p class="picks-title">${esc(TXT.swingPicksTitle)}</p>
+            <p class="pick-line"><span>${esc(TXT.pickImpact)}</span>${esc(picksImpact)}</p>
+            <p class="pick-line"><span>${esc(TXT.pickBody)}</span>${esc(picksBody)}</p>
+            <p class="pick-line"><span>${esc(TXT.pickBrain)}</span>${esc(picksBrain)}</p>
+          </div>
+          <p class="fine">${esc(TXT.swingPicksNote)}</p>
+        </section>
+
+        <h2 class="h2">${esc(TXT.swingPrinciplesTitle)}</h2>
+        <ol class="principles">${principles}</ol>
+
+        <section class="drill">
+          <p class="drill-label">${esc(TXT.swingDrillTitle)}</p>
+          <h3 class="drill-name">${esc(fault.drill.name[lang])}</h3>
+          <p class="drill-steps">${esc(fault.drill.steps[lang])}</p>
+          <p class="drill-meta"><span>${esc(TXT.swingToolLabel)}</span>${esc(fault.drill.tool[lang])}</p>
+          <p class="drill-meta"><span>${esc(TXT.swingRetest)}</span></p>
+        </section>
+
+        ${compare}
+
+        <div class="share">
+          <button class="btn solid" type="button" data-act="copy-swing">${esc(TXT.swingShareBtn)}</button>
+          <details class="share-more"><summary>${esc(TXT.swingShareMore)}</summary><pre id="share-swing">${esc(shareText)}</pre></details>
+        </div>
+
+        <div class="ctas">
+          <a class="cta cta-free" href="${esc(META.links.swingFree[lang])}" target="_blank" rel="noopener"><span>${esc(TXT.swingCtaFree)}</span><span class="cta-sub">${esc(TXT.swingCtaFreeSub)}</span></a>
+          <div class="cta-paid">
+            <p class="cp-title">${esc(TXT.swingCtaSoonTitle)}</p>
+            <p class="cp-note">${esc(TXT.swingCtaSoonBody)}</p>
+            <a class="btn gold" href="${esc(META.store)}" target="_blank" rel="noopener">${esc(TXT.swingCtaStoreBtn)}</a>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn ghost" type="button" data-act="swing-redo">${esc(TXT.swingRedo)}</button>
+          <button class="linkbtn" type="button" data-act="go-home">${esc(TXT.home)}</button>
+        </div>
+      </div>`;
+  }
+
+  /* ---------- share text ---------- */
+  function getShareYips() {
+    var TXT = t();
+    var R = yipsState.result;
+    if (!R) return '';
+    return [
+      '⛳ ' + TXT.shareYipsTitle,
+      showDate(yipsState.date || todayISO()) + ' · S-Lite ' + R.total + '/36 · ' + R.band.label + ' · ' + R.band.state[lang],
+      TXT.shareHighest + ': ' + R.top + ' · ' + YIPS.domains[R.top].name[lang] + ' (' + R.dom[R.top] + '/9)',
+      'A ' + R.dom.A + ' · B ' + R.dom.B + ' · C ' + R.dom.C + ' · D ' + R.dom.D,
+      TXT.shareYipsFooter
+    ].join('\n');
+  }
+  function getShareSwing() {
+    var TXT = t();
+    var R = swingState.result;
+    if (!R) return '';
+    var f = SWING.faults[R.faultId];
+    if (!f) return '';
+    return [
+      '⛳ ' + TXT.shareSwingTitle,
+      showDate(swingState.date || todayISO()) + ' · ' + swingPatternFull(R),
+      TXT.shareBallPattern + ': ' + swingRead(R),
+      TXT.shareCheckFirst + ': ' + f.priority[lang][0],
+      TXT.shareDrill + ': ' + f.drill.name[lang] + ' — ' + f.drill.steps[lang],
+      TXT.shareSwingFooter
+    ].join('\n');
+  }
+
+  /* ---------- finish / reset ---------- */
+  function finishYips() {
+    var r = scoreYips(yipsState.answers);
+    var prev = getLastYips();
+    yipsState.date = todayISO();
+    yipsState.result = r;
+    yipsState.prev = prev;
+    saveLastYips(r);
+    screen = 'yipsResult';
+    render();
+  }
+  function finishSwing() {
+    if (!swingState.faultId) { swingState.step = 1; render(); return; }
+    var r = buildSwingResult();
+    var prev = getLastSwing();
+    swingState.date = todayISO();
+    swingState.result = r;
+    swingState.prev = prev;
+    saveLastSwing(r);
+    screen = 'swingResult';
+    render();
+  }
+  function resetYips() { yipsState = newYipsState(); }
+  function resetSwing() { swingState = newSwingState(); }
+
+  /* ---------- toast & clipboard ---------- */
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+  function copyText(text, okMsg, failMsg, preId) {
+    if (!text) return;
+    // Works on the Pickle app screen as well as on the open web: open the plain
+    // share text, select it, and try the legacy copy from the user's tap. The
+    // text stays visible and selectable for press-and-hold copy if the copy
+    // command is refused.
+    var pre = preId ? document.getElementById(preId) : null;
+    if (pre) {
+      var det = pre.closest ? pre.closest('details') : null;
+      if (det) det.open = true;
+      try {
+        var range = document.createRange();
+        range.selectNodeContents(pre);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (e) {}
+    }
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    if (ok) { toast(okMsg); return; }
+    toast(failMsg);
+    if (pre && pre.scrollIntoView) {
+      try { pre.scrollIntoView({ block: 'center' }); } catch (e3) {}
+    }
+  }
+
+  /* ---------- render ---------- */
+  function renderHeader() {
+    var TXT = t();
+    document.documentElement.setAttribute('lang', TXT.htmlLang);
+    var cred = document.getElementById('cred');
+    if (cred) cred.textContent = META.cred[lang];
+    var grp = document.getElementById('langgroup');
+    if (grp) grp.setAttribute('aria-label', TXT.langAria);
+    var btns = document.querySelectorAll('#langgroup button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-lang') === lang ? 'true' : 'false');
+    }
+  }
+  function renderFooter() {
+    var disc = document.getElementById('foot-disc');
+    if (disc) disc.textContent = META.disclaimer[lang];
+    var cp = document.getElementById('foot-copy');
+    if (cp) cp.textContent = META.copyright[lang];
+  }
+  function render() {
+    renderHeader();
+    renderFooter();
+    for (var name in SECTIONS) {
+      if (!Object.prototype.hasOwnProperty.call(SECTIONS, name)) continue;
+      var el = document.getElementById(SECTIONS[name]);
+      if (!el) continue;
+      if (name === screen) el.hidden = false;
+      else { el.hidden = true; el.innerHTML = ''; }
+    }
+    var host = document.getElementById(SECTIONS[screen]);
+    if (!host) return;
+    if (screen === 'home') host.innerHTML = homeHTML();
+    else if (screen === 'yips') host.innerHTML = yipsQuizHTML();
+    else if (screen === 'yipsResult') host.innerHTML = yipsResultHTML();
+    else if (screen === 'swing') host.innerHTML = swingQuizHTML();
+    else if (screen === 'swingResult') host.innerHTML = swingResultHTML();
+    var view = screen + '|' + (screen === 'yips' ? yipsState.idx : (screen === 'swing' ? swingState.step : ''));
+    if (view !== lastView) {
+      lastView = view;
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+  }
+
+  /* ---------- events ---------- */
+  function onClick(e) {
+    var target = e.target;
+    if (!target || !target.closest) return;
+    var langBtn = target.closest('[data-lang]');
+    if (langBtn) {
+      var nl = langBtn.getAttribute('data-lang');
+      if (LANGS.indexOf(nl) !== -1 && nl !== lang) {
+        lang = nl;
+        try { window.sessionStorage.setItem(LANG_KEY, lang); } catch (err) {}
+        dropLangQuery();
+        render();
+      }
+      return;
+    }
+    var el = target.closest('[data-act]');
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+
+    if (act === 'start-yips') { resetYips(); screen = 'yips'; render(); }
+    else if (act === 'start-swing') { resetSwing(); screen = 'swing'; render(); }
+    else if (act === 'go-home') { screen = 'home'; render(); }
+    else if (act === 'yips-answer') {
+      var v = parseInt(el.getAttribute('data-v'), 10);
+      if (isNaN(v)) return;
+      yipsState.answers[yipsState.idx] = v;
+      if (yipsState.idx < YIPS.items.length - 1) { yipsState.idx += 1; render(); }
+      else finishYips();
+    }
+    else if (act === 'yips-back') { if (yipsState.idx > 0) { yipsState.idx -= 1; render(); } }
+    else if (act === 'yips-redo') { resetYips(); screen = 'yips'; render(); }
+    else if (act === 'copy-yips') { copyText(getShareYips(), t().copied, t().copyFailed, 'share-yips'); }
+    else if (act === 'swing-pick-pattern') {
+      var p = patternById(el.getAttribute('data-id'));
+      if (p) { swingState.kind = 'pattern'; swingState.patternId = p.id; swingState.faultId = p.fault; swingState.step = 2; render(); }
+    }
+    else if (act === 'swing-pick-strike') {
+      swingState.kind = 'strike'; swingState.patternId = null; swingState.faultId = el.getAttribute('data-id'); swingState.step = 2; render();
+    }
+    else if (act === 'swing-toggle-impact') {
+      var iid = el.getAttribute('data-id');
+      toggleIn(swingState.impact, iid);
+      el.classList.toggle('is-on');
+      el.setAttribute('aria-pressed', swingState.impact.indexOf(iid) !== -1 ? 'true' : 'false');
+    }
+    else if (act === 'swing-pick-body') { swingState.body = el.getAttribute('data-id'); render(); }
+    else if (act === 'swing-toggle-brain') {
+      var bid = el.getAttribute('data-id');
+      toggleIn(swingState.brain, bid);
+      el.classList.toggle('is-on');
+      el.setAttribute('aria-pressed', swingState.brain.indexOf(bid) !== -1 ? 'true' : 'false');
+    }
+    else if (act === 'swing-next') { if (swingState.step < 4) { swingState.step += 1; render(); } }
+    else if (act === 'swing-back') { if (swingState.step > 1) { swingState.step -= 1; render(); } }
+    else if (act === 'swing-skip') { if (swingState.step === 1) return; if (swingState.step < 4) { swingState.step += 1; render(); } else finishSwing(); }
+    else if (act === 'swing-finish') { finishSwing(); }
+    else if (act === 'swing-redo') { resetSwing(); screen = 'swing'; render(); }
+    else if (act === 'copy-swing') { copyText(getShareSwing(), t().copied, t().copyFailed, 'share-swing'); }
+  }
+
+  function boot() {
+    document.addEventListener('click', onClick);
+    render();
+  }
+
+  /* ---------- test hooks (no effect on the page) ---------- */
+  if (typeof globalThis !== 'undefined') {
+    globalThis.__GD__ = {
+      scoreYips: scoreYips,
+      bandFor: bandFor,
+      patternById: patternById,
+      patternAt: patternAt,
+      swingPatternFull: swingPatternFull,
+      getShareYips: getShareYips,
+      getShareSwing: getShareSwing,
+      defaultLang: DEFAULT_LANG,
+      langKey: LANG_KEY,
+      state: function () { return { lang: lang, screen: screen, yips: yipsState, swing: swingState }; }
+    };
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
