@@ -4,12 +4,19 @@
 (function(root){
   'use strict';
   if(root.GolfLabWindSource)return;
-  const OVERPASS='https://overpass-api.de/api/interpreter?data=',KEY='golflab-courses',MONTH=30*86400000;
+  const OVERPASS='https://overpass-api.de/api/interpreter?data=',NOMINATIM='https://nominatim.openstreetmap.org/search?',KEY='golflab-courses',FOUND='golflab-found',MONTH=30*86400000;
   // 군산CC 체육시설 등록 좌표. 목록을 받지 못해도 쓸 수 있게 둔다. https://www.kkgin.com/find/gym/군산CC_85711619cf/
   const builtin=[{name:'군산CC',lat:35.8973,lon:126.6608}];
   const plain=v=>String(v).toLowerCase().replace(/[\s.·&()\-]/g,'');
   const short=v=>plain(v).replace(/(컨트리클럽|골프클럽|골프앤리조트|골프리조트|골프장|리조트|골프|클럽|countryclub|golfclub|golfresort|cc|gc)/g,'');
-  let courses=null,loading=null;
+  const inKorea=c=>c.lat>32&&c.lat<39.5&&c.lon>124&&c.lon<132;
+  let courses=null,loading=null,extra=[],lastLookup=0;
+  try{
+    const saved=JSON.parse(localStorage.getItem(FOUND));
+    if(Array.isArray(saved))extra=saved.filter(c=>typeof c?.name==='string'&&inKorea(c)).slice(-50);
+  }catch{}
+  // 전국 목록을 우선하고, 이름으로 찾은 곳은 목록에 없을 때만 더한다.
+  const all=()=>{const base=courses||builtin;return [...base,...extra.filter(e=>!base.some(c=>c.name===e.name))]};
   const cache=new Map();
 
   async function get(url,ms=15000){
@@ -26,7 +33,7 @@
       const [type,id,name,lat,lon]=row.split('|').map(x=>x?.trim());
       if(!name||!/^(node|way|relation)$/.test(type)||!/^\d+$/.test(id)||/파크\s*골프|스크린|연습장|미니/.test(name))continue;
       const c={type,id:Number(id),name,lat:Number(lat),lon:Number(lon)};
-      if(!(c.lat>32&&c.lat<39.5&&c.lon>124&&c.lon<132))continue;
+      if(!inKorea(c))continue;
       const same=seen.get(plain(name))||[];
       if(same.some(x=>Math.hypot(x.lat-c.lat,x.lon-c.lon)<.04))continue;
       if(same.length)c.name=name+' ('+(same.length+1)+')';
@@ -55,14 +62,35 @@
   function search(q,limit=8){
     const key=short(q)||plain(q);
     if(!key)return [];
-    return (courses||builtin).filter(c=>short(c.name).includes(key)||plain(c.name).includes(plain(q))).sort((a,b)=>short(a.name).indexOf(key)-short(b.name).indexOf(key)||a.name.length-b.name.length).slice(0,limit).map(c=>c.name);
+    return all().filter(c=>short(c.name).includes(key)||plain(c.name).includes(plain(q))).sort((a,b)=>short(a.name).indexOf(key)-short(b.name).indexOf(key)||a.name.length-b.name.length).slice(0,limit).map(c=>c.name);
   }
   // 이름이 정확히 같거나 'CC·컨트리클럽'만 다른 곳이 하나일 때만 고른다. 비슷한 다른 골프장을 쓰지 않는다.
   function find(name){
-    const list=courses||builtin,exact=list.filter(c=>plain(c.name)===plain(name));
+    const list=all(),exact=list.filter(c=>plain(c.name)===plain(name));
     if(exact.length===1)return exact[0];
     const near=short(name)?list.filter(c=>short(c.name)===short(name)):[];
     return near.length===1?near[0]:null;
+  }
+  // 전국 목록에 없거나 목록을 받지 못했을 때 이름 하나만 지도에서 찾는다.
+  // Nominatim 이용 정책: 입력 중 자동 검색 금지, 초당 1회 이하. 사용자가 누를 때만 부른다.
+  async function lookup(q){
+    q=String(q).trim();
+    if(short(q).length<2)return [];
+    const bare=short(q)===plain(q),tries=bare?[q+'CC',q+'컨트리클럽',q+'골프클럽',q]:[q,...(/cc$/i.test(plain(q))?[short(q)+'컨트리클럽']:/컨트리클럽$/.test(plain(q))?[short(q)+'CC']:[])];
+    for(const name of tries){
+      const wait=lastLookup+1100-Date.now();
+      if(wait>0)await new Promise(done=>setTimeout(done,wait));
+      lastLookup=Date.now();
+      const rows=JSON.parse(await get(NOMINATIM+new URLSearchParams({q:name,countrycodes:'kr',format:'jsonv2',limit:'20','accept-language':'ko'})));
+      if(!Array.isArray(rows))throw Error('FORMAT');
+      const list=parseCourses(rows.filter(x=>x.type==='golf_course').map(x=>[x.osm_type,x.osm_id,String(x.name||'').replace(/\|/g,' '),x.lat,x.lon].join('|')).join('\n'));
+      if(list.length){
+        extra=[...extra.filter(e=>!list.some(c=>c.name===e.name)),...list].slice(-50);
+        try{localStorage.setItem(FOUND,JSON.stringify(extra))}catch{}
+        return list.map(c=>c.name);
+      }
+    }
+    return [];
   }
   const supports=course=>!courses||!!find(course);
 
@@ -107,8 +135,10 @@
   async function forecast({course,date,time,duration}){
     let c=find(course);
     if(!c){
-      try{await ready()}catch{throw Error('LIST')}
+      let failed=false;
+      try{await ready()}catch{failed=true}
       c=find(course);
+      if(!c){try{await lookup(course);c=find(course)}catch{if(failed)throw Error('LIST')}}
     }
     if(!c)throw Error('LOCATION');
     const [h,m]=time.split(':').map(Number);
@@ -127,5 +157,5 @@
     cache.set(key,{expiry:Date.now()+600000,data});
     return data;
   }
-  root.GolfLabWindSource={forecast,supports,ready,search,find,parseCourses,parseHoles};
+  root.GolfLabWindSource={forecast,supports,ready,search,lookup,find,parseCourses,parseHoles};
 })(globalThis);

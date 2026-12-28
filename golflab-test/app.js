@@ -314,11 +314,23 @@ async function suggestCourses(){
   const show=()=>{
     const names=api.search(field.value);
     box.innerHTML=names.map(n=>'<button type="button" class="btn secondary full" data-name="'+esc(n)+'" onclick="pickCourse(this.dataset.name)">'+esc(n)+'</button>').join('')
-      +(note||(field.value.trim()&&!names.length?'<p class="small">찾은 골프장이 없습니다. 이름 일부만 입력해 보세요.</p>':''));
+      +(note||(field.value.trim()&&!names.length?'<p class="small">목록에 없습니다. 아래 버튼으로 지도에서 찾아보세요.</p>':''))
+      +(field.value.trim().length>1&&!names.length?'<button type="button" class="btn full" onclick="findCourse()">지도에서 이 이름으로 찾기</button>':'');
   };
   note='<p class="small" role="status">전국 골프장 목록을 불러오는 중입니다.</p>';show();
-  try{await api.ready();note=''}catch{note='<p class="small" role="alert">골프장 목록을 받지 못했습니다. 연결을 확인하고 다시 입력해 주세요.</p>'}
+  try{await api.ready();note=''}catch{note='<p class="small" role="alert">전국 목록을 받지 못했습니다. 아래 버튼으로 이름을 찾아 주세요.</p>'}
   if(box.isConnected)show();
+}
+async function findCourse(){
+  const api=globalThis.GolfLabWindSource,box=$('#course-list'),field=$('#wind-course');
+  if(!api?.lookup||!box||!field)return;
+  const q=field.value;
+  box.innerHTML='<p class="small" role="status">지도에서 찾는 중입니다.</p>';
+  let names=[],failed=false;
+  try{names=await api.lookup(q)}catch{failed=true}
+  if(!box.isConnected||field.value!==q)return;
+  box.innerHTML=names.length?'<p class="small">맞는 골프장을 눌러 주세요.</p>'+names.map(n=>'<button type="button" class="btn secondary full" data-name="'+esc(n)+'" onclick="pickCourse(this.dataset.name)">'+esc(n)+'</button>').join('')
+    :'<p class="small" role="alert">'+(failed?'지도에 연결하지 못했습니다. 잠시 뒤 다시 찾아 주세요.':'지도에서 찾지 못했습니다. 정식 이름으로 다시 입력해 주세요.')+'</p>';
 }
 function pickCourse(name){$('#wind-course').value=name;$('#course-list').innerHTML='<p class="small">선택한 골프장: '+esc(name)+'</p>'}
 function windSchedule(w,i){
