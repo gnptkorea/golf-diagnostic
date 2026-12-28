@@ -94,45 +94,110 @@
   }
   const supports=course=>!courses||!!find(course);
 
-  async function openMeteo(c,date,end){
+  async function openMeteo(c,date,end,model="forecast"){
     const params=new URLSearchParams({latitude:c.lat,longitude:c.lon,hourly:'wind_speed_10m,wind_direction_10m,wind_gusts_10m',
       wind_speed_unit:'ms',timezone:'Asia/Seoul',start_date:date,end_date:end});
-    const {hourly,hourly_units:units,utc_offset_seconds:offset}=JSON.parse(await get('https://api.open-meteo.com/v1/forecast?'+params));
-    if(offset!==32400||units?.wind_speed_10m!=='m/s'||units.wind_direction_10m!=='°'||units.wind_gusts_10m!=='m/s'||!Array.isArray(hourly?.time)||
+    const {hourly,hourly_units:units,utc_offset_seconds:offset}=JSON.parse(await get('https://api.open-meteo.com/v1/'+model+'?'+params));
+    if(offset!==32400||units?.wind_speed_10m!=='m/s'||units.wind_direction_10m!=='°'||!Array.isArray(hourly?.time)||
       !hourly.time.some(t=>typeof t==='string'&&t.startsWith(date+'T'))||!Array.isArray(hourly.wind_speed_10m)||!hourly.wind_speed_10m.some(Number.isFinite))throw Error('FORMAT');
-    return {hourly,credit:'Open-Meteo · 시간별 예보 보간 · CC BY 4.0',provider:'open-meteo'};
+    if(units.wind_gusts_10m!=='m/s')hourly.wind_gusts_10m=[];
+    return {hourly,credit:'Open-Meteo'+(model==='gfs'?' GFS':'')+' · 시간별 예보 보간 · CC BY 4.0',provider:'open-meteo'};
   }
   async function metNorway(c,date){
-    const {properties:p}=JSON.parse(await get('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+c.lat.toFixed(4)+'&lon='+c.lon.toFixed(4)));
+    const {properties:p}=JSON.parse(await get('https://api.met.no/weatherapi/locationforecast/2.0/complete?lat='+c.lat.toFixed(4)+'&lon='+c.lon.toFixed(4)));
     if(p?.meta?.units?.wind_speed!=='m/s'||p.meta.units.wind_from_direction!=='degrees'||!Array.isArray(p.timeseries))throw Error('FORMAT');
     const hourly={time:[],wind_speed_10m:[],wind_direction_10m:[],wind_gusts_10m:[]};
     for(const {time,data} of p.timeseries){
       const d=data?.instant?.details;
       hourly.time.push(new Date(Date.parse(time)+32400000).toISOString().slice(0,16));
+      // MET next_1_hours is indexed by interval start. Store it at interval end.
+      const gust=data?.next_1_hours?.details?.wind_speed_of_gust;
+      if(p.meta.units.wind_speed_of_gust==='m/s'&&Number.isFinite(gust)&&gust>=0){
+        const key=new Date(Date.parse(time)+36000000).toISOString().slice(0,16);
+        (hourly.gustByEnd??={})[key]=gust;
+      }
       hourly.wind_speed_10m.push(d?.wind_speed);hourly.wind_direction_10m.push(d?.wind_from_direction);
     }
     if(!hourly.time.some(t=>t.startsWith(date+'T')))throw Error('DATE');
     return {hourly,credit:'노르웨이 기상청(MET Norway) · 시간별 예보 보간 · CC BY 4.0',provider:'met-norway'};
   }
-  // OSM golf=hole 선은 티에서 그린으로 그린다. 번호가 겹치면(27홀 이상 등) 어느 코스인지 알 수 없어 비워 둔다.
-  function parseHoles(json){
-    const found=new Map();
-    for(const w of json?.elements||[]){
-      const ref=Number(w.tags?.ref),g=w.geometry;
-      if(!Number.isInteger(ref)||ref<1||ref>18||!Array.isArray(g)||g.length<2)continue;
-      const r=Math.PI/180,a=g[0],b=g.at(-1),y=Math.sin((b.lon-a.lon)*r)*Math.cos(b.lat*r),
-        x=Math.cos(a.lat*r)*Math.sin(b.lat*r)-Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lon-a.lon)*r);
-      found.set(ref,found.has(ref)?null:(Math.atan2(y,x)/r+360)%360);
+  // 각 코스의 티→그린 방향을 계산한다. 9홀 번호가 겹치면 코스 이름까지 일치해야 한다.
+  const courseKey=v=>plain(v??'').replace(/(?:코스|course)$/,'').replace(/^(전주|jeonju)$/,'전주').replace(/^(익산|iksan)$/,'익산');
+  function holeData(w){
+    const t=w?.tags,g=w?.geometry;
+    const parts=String(t?.ref??'').trim().match(/^(.*?)(\d{1,2})(?:번|홀|H)?$/i);
+    if(!parts||!Array.isArray(g)||g.length<2)return null;
+    const ref=Number(parts[2]),a=g[0],b=g.at(-1),r=Math.PI/180;
+    if(ref<1||ref>18||!g.every(p=>Number.isFinite(p?.lat)&&Number.isFinite(p?.lon)))return null;
+    const y=Math.sin((b.lon-a.lon)*r)*Math.cos(b.lat*r),
+      x=Math.cos(a.lat*r)*Math.sin(b.lat*r)-Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lon-a.lon)*r);
+    if(Math.hypot(x,y)<1e-7)return null;
+    const keys=[t['golf:course'],t.course,t['course:name'],t['name:ko'],t.name,t['name:en'],parts[1]]
+      .filter(Boolean).map(n=>courseKey(String(n).replace(/\s*(?:제|홀)?\s*#?\d+\s*(번|홀|hole|h)?\s*(홀)?$/i,''))).filter(Boolean);
+    return {ref,angle:(Math.atan2(y,x)/r+360)%360,keys};
+  }
+  // 군산CC: 지도에서 코스명이 빠진 홀의 추정 방위각. © OpenStreetMap contributors, ODbL.
+  // 전주 ways 1202524552, 1202539686, 1202539680, 1202524546 / 익산 1202670096, 1202555401.
+  // 티→그린 양 끝점을 사용. 번호·파·전장이 일치하지 않거나 중복된 홀은 제외한다.
+  const gunsanMap=new Map([['전주',{1:145.3,2:178.8,4:292,9:357.5}],['익산',{8:178,9:6.4}]]);
+  function parseHoles(json,plan={}){
+    const holes=(json?.elements||[]).map(holeData).filter(Boolean);
+    const duplicate=holes.some((h,i)=>holes.findIndex(q=>q.ref===h.ref)!==i);
+    const frontFirst=(plan.startHole||1)<=9;
+    const names=[plan.front,plan.back].map(n=>/^(1~9|10~18)홀$/.test(n)?'':courseKey(n));
+    if(!frontFirst)names.reverse();
+    const named=names.some(n=>n&&holes.some(h=>h.keys.includes(n)));
+    const angles=Array.from({length:18},(_,i)=>{
+      const key=names[Math.floor(i/9)],matches=holes.filter(h=>h.ref===i+1);
+      if(key&&named){
+        const byName=holes.filter(h=>h.keys.includes(key)&&(h.ref-1)%9===i%9);
+        if(byName.length)return byName.length===1?byName[0].angle:null;
+        if(short(plan.course)!=="군산")return null;
+      }
+      if(short(plan.course)==='군산')return gunsanMap.get(key)?.[i%9+1]??null;
+      if(key&&(duplicate||holes.some(h=>h.keys.length)))return null;
+      if(duplicate&&holes.length>18)return null;
+      return matches.length===1?matches[0].angle:null;
+    });
+    return angles;
+  }
+  async function bearingsFor(c,plan){
+    const key=['holes',c.type,c.id,c.lat,c.lon].join('/');
+    let raw=cache.get(key);
+    if(!raw){
+      const region=(!c.id||c.type==='node')
+        ?'way[golf=hole](around:3000,'+c.lat+','+c.lon+');'
+        :(c.type==='relation'?'rel':'way')+'('+c.id+');map_to_area->.a;way[golf=hole](area.a);';
+      raw=JSON.parse(await get(OVERPASS+encodeURIComponent('[out:json][timeout:12];'+region+'out tags geom;'),13000));
+      if(raw?.elements?.length)cache.set(key,raw);
     }
-    return Array.from({length:18},(_,i)=>found.get(i+1)??null);
+    return parseHoles(raw,plan);
   }
-  async function bearingsFor(c){
-    if(!c.id||c.type==='node')return Array(18).fill(null);
-    const key='holes'+c.type+c.id;
-    if(!cache.has(key))cache.set(key,parseHoles(JSON.parse(await get(OVERPASS+encodeURIComponent('[out:json][timeout:12];'+(c.type==='relation'?'rel':'way')+'('+c.id+');map_to_area->.a;way[golf=hole](area.a);out tags geom;'),12000))));
-    return cache.get(key);
+  // A gust belongs to the interval ending at the reported hour, not an interpolated instant.
+  function peak(hourly,key){
+    const v=hourly.gustByEnd?.[key]??hourly.wind_gusts_10m?.[hourly.time.indexOf(key)];
+    return Number.isFinite(v)&&v>=0?v:null;
   }
-  async function forecast({course,date,time,duration}){
+  async function completeGusts(base,c,date,end,first,last){
+    const hourly=base.hourly,missing=[];
+    for(let n=first;n<=last;n++){
+      const key=new Date(Date.parse(date+'T00:00:00Z')+n*3600000).toISOString().slice(0,16);
+      if(peak(hourly,key)===null)missing.push(key);
+    }
+    if(!missing.length)return;
+    try{
+      const alt=await openMeteo(c,date,end,'gfs');
+      for(const k of missing){
+        const gust=peak(alt.hourly,k);
+        if(gust!==null)(hourly.gustByEnd??={})[k]=gust;
+      }
+      if(missing.some(k=>peak(hourly,k)!==null)){
+        base.credit+=' · 돌풍 보완 Open-Meteo GFS';base.gfs=true;
+      }
+    }catch{} // Keep usable speeds, never invent a maximum.
+  }
+  async function forecast(plan){
+    const {course,date,time,duration}=plan;
     let c=find(course);
     if(!c){
       let failed=false;
@@ -143,18 +208,20 @@
     if(!c)throw Error('LOCATION');
     const [h,m]=time.split(':').map(Number);
     // 마지막 홀 보간에 다음 날 00시 값만 필요한 경우도 포함한다.
-    const endHour=Math.ceil((60*h+m+duration*17.5/18)/60);
+    const endHour=Math.floor((60*h+m+duration*17/18)/60)+1;
     const end=new Date(Date.parse(date+'T00:00:00Z')+endHour*3600000).toISOString().slice(0,10);
-    const key=[c.lat,c.lon,date,end].join(),known=cache.get(key);
-    if(known&&known.expiry>Date.now())return known.data;
-    const holes=bearingsFor(c).catch(()=>Array(18).fill(null));
-    let base;
-    try{base=await openMeteo(c,date,end)}
-    catch(first){try{base=await metNorway(c,date)}catch(second){throw first?.message==='DATE'||second?.message==='DATE'?Error('DATE'):first}}
+    const key=[c.lat,c.lon,date,end,h,endHour].join(),known=cache.get(key);
+    const holes=bearingsFor(c,plan).catch(()=>parseHoles(null,plan));
+    let base=known?.expiry>Date.now()?known.data:null;
+    if(!base){
+      try{base=await openMeteo(c,date,end)}
+      catch(first){try{base=await metNorway(c,date)}catch(second){throw first?.message==='DATE'||second?.message==='DATE'?Error('DATE'):first}}
+      await completeGusts(base,c,date,end,h+1,endHour);
+      cache.set(key,{expiry:Date.now()+600000,data:base});
+    }
     const bearings=await holes;
     const data={...base,bearings,hourlyMax:true};
-    if(bearings.some(Number.isFinite))data.credit+=' · 홀 방향 © OpenStreetMap';
-    cache.set(key,{expiry:Date.now()+600000,data});
+    if(bearings.some(Number.isFinite))data.credit+=' · 홀 방향 추정 © OpenStreetMap';
     return data;
   }
   root.GolfLabWindSource={forecast,supports,ready,search,lookup,find,parseCourses,parseHoles};

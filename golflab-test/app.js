@@ -166,23 +166,76 @@ function draftNotice(){
     :btn((canFinish()?'마지막 기록 확인':'기록 이어가기')+' · '+(db.hole+1)+'번 홀',"navigate('record')",'full');
   return card('<h2>진행 중인 라운드</h2><p class="body spaced">'+info+'</p><div class="spaced">'+action+'</div>','score-note');
 }
+function fold(title,body){
+  return '<details class="unfold"><summary>'+title+'</summary>'+body+'</details>';
+}
+function solutionCard(t,home=false){
+  const check=t.name==='질문 하나에 답하기',rest=t.name==='오늘은 쉬기';
+  return card('<div class="task-heading"><h2>'+(home?'오늘의 훈련':'맞춤 솔루션')+'</h2>'
+    +(check||rest?'':'<span class="tag task-time">'+db.training.minutes+'분</span>')+'</div>'
+    +'<div class="task-title">'+esc(check?t.tasks[0]:t.name)+'</div>'
+    +(!home&&period!=='최근 5회'?'<small>훈련 추천은 최근 5라운드 기준입니다.</small>':'')
+    +(rest?'<p>'+esc(t.tasks[0])+'</p>':check?'':fold('추천 이유','<p>'+esc(t.reason)+'</p>'))
+    +btn(check?'답하고 훈련 받기':rest?'안내 보기': '맞춤 훈련 시작',"navigate('training','오늘의 훈련')",'full task-action'),'task-card solution');
+}
 function home(){
-const registered=registeredScores(),s=stats(GolfLabTraining.recentRounds(db.rounds)),t=taskInfo(),d=db.draft,done=d.holes.filter(Boolean).length,date=d.date||today,days=date.split('-'),top=s.losses[0],max=Math.max(1,...s.losses.map(l=>l.v));
-const lossRows=s.losses.map((l,i)=>'<div class="loss-row"><div class="loss-name">'+esc(l.n)+'</div><div class="loss-track"><span style="width:'+(s.n?Math.min(100,l.v/max*100):0)+'%" class="'+(i===0?'primary':'')+'"></span></div><strong>'+(s.n?fmt(l.v):'—')+'<span>타</span></strong></div>').join('');
-return '<div class="topline home-title"><div class="title-text"><div class="eyebrow">'+esc(today.replaceAll('-','.'))+' · '+esc(prefs.mode)+'</div><h1>오늘</h1></div>'+btn('라운드 기록','navigate(\'record\')','smallbtn secondary')+'</div>'+TrainingUI.registerCard()
-+'<div class="two home-feature"><div class="hero"><div class="hero-top"><h2>라운드당 손실 타수</h2><span class="hero-period">'+(s.n?'최근 '+s.n+'라운드':'기록 대기')+'</span></div><div class="hero-summary"><div class="hero-primary"><div class="hero-value">'+(s.n?fmt(top.v):'—')+'<span>타</span></div><div class="hero-caption">'+(s.n?'최다 손실 요인  ·  추정':'아직 분석할 기록이 없어요')+'</div></div><div class="hero-score"><span>'+(s.n||!registered.length?'평균 스코어':'등록 평균')+'</span><strong>'+fmt(s.n?s.score:avg(registered))+'</strong>'+spark(s.n?s.scores:registered)+'</div></div><div class="loss-list">'+lossRows+'</div><div class="hero-bottom"><small>서로 겹치지 않게 나눈 추정치</small><button class="text-link" onclick="navigate(\'analysis\')">전체 분석</button></div></div>'
-+card('<div class="task-heading"><h2>오늘의 훈련</h2><span class="tag task-time">'+db.training.minutes+'분</span></div><div class="task-content"><div class="task-title">'+esc(t.name)+'</div><p class="muted body">'+esc(t.reason)+'</p></div><div class="task-detail">'+t.tasks.map((x,i)=>'<span><i>'+String(i+1).padStart(2,'0')+'</i>'+esc(x)+'</span>').join('')+'</div>'+btn('맞춤 훈련 시작','navigate(\'training\')','full task-action'),'task-card')+'</div>'
-+section('내 골프 관리','<div class="quick-grid">'+[['mental','입스 자가점검','불편한 동작 확인','training','입스 자가점검'],['target','실력 테스트','영역별 성공률','training','실력 테스트'],['chart','실수 패턴','반복되는 실수 확인','analysis','실수 패턴'],['clipboard','멘탈·루틴','상태와 스코어 비교','analysis','멘탈·루틴']].map(a=>'<button class="quick" onclick="navigate(\''+a[3]+'\',\''+a[4]+'\')"><span class="quick-icon">'+icon(a[0])+'</span><div><strong>'+a[1]+'</strong><small>'+a[2]+'</small></div></button>').join('')+'</div>')
-+'<div class="two home-lower">'+section('라운드 준비',card('<div class="calendar"><div class="date-box"><small>'+esc(days[1])+'월</small><strong>'+esc(days[2])+'</strong></div><div class="grow"><h3>'+esc(d.course||'라운드 설정')+'</h3><p class="small">'+esc(d.event||d.kind)+' · '+esc(d.time||'티오프 미설정')+'</p></div><button class="text-link" onclick="openModal(\'round\')">설정</button></div><div class="rowline"><div class="grow"><strong>홀별 바람</strong><div class="small">홀별 방향과 풍속 확인</div></div>'+btn('확인','navigate(\'wind\')','secondary smallbtn')+'</div>'))+section('오늘의 마음 상태',card('<p class="small">1점(낮음)부터 5점(높음)까지 기록하세요.</p>'+rating('집중',d.mental.focus,'focus','setMental')+rating('긴장 조절',d.mental.tension,'tension','setMental')+rating('자신감',d.mental.confidence,'confidence','setMental')))+'</div>'
+  const registered=registeredScores(),s=stats(GolfLabTraining.recentRounds(db.rounds)),d=db.draft,done=d.holes.filter(Boolean).length,days=(d.date||today).split('-'),top=s.losses[0];
+  return '<div class="topline home-title"><h1>오늘</h1>'+btn('라운드 기록',"navigate('record')",'smallbtn secondary')+'</div>'
+    +(!s.n?TrainingUI.registerCard():'')
+    +'<div class="two home-feature"><div class="hero"><div class="hero-top"><h2>가장 큰 손실 · 라운드당</h2><span class="hero-period">'+(s.n?'최근 '+s.n+'라운드':'기록 대기')+'</span></div>'
+    +'<div class="hero-summary"><div><div class="hero-value">'+(s.n?fmt(top.v):'—')+'<span>타</span></div><div class="loss-name">'+(s.n?(top.v?esc(top.n)+' · 추정':'초과타 없음'):'라운드 완료 후 분석')+'</div></div>'
+    +'<div class="hero-score"><span>'+(s.n||!registered.length?'평균 스코어':'등록 평균')+'</span><strong>'+fmt(s.n?s.score:avg(registered))+'</strong>'+spark(s.n?s.scores:registered)+'</div></div>'
+    +'<div class="hero-bottom"><small>'+esc(prefs.mode)+'</small>'+btn('전체 분석',"navigate('analysis','요약')",'text-link')+'</div></div>'
+    +solutionCard(taskInfo(),true)+'</div>'+TrainingUI.dueCard()
+    +'<button class="wind-jump" onclick="navigate(\'wind\')">'+icon('wind')+'<strong>홀별 바람</strong><span>'+esc([d.course,d.time].filter(Boolean).join(' · ')||'티샷 예보 보기')+'</span> ›</button>'
++'<div class="two home-lower">'+section('라운드 준비',card('<div class="calendar"><div class="date-box"><small>'+esc(days[1])+'월</small><strong>'+esc(days[2])+'</strong></div><div class="grow"><h3>'+esc(d.course||'라운드 설정')+'</h3><p class="small">'+esc(d.event||d.kind)+' · '+esc(d.time||'티오프 미설정')+'</p></div><button class="text-link" onclick="openModal(\'round\')">설정</button></div>'))+section('오늘의 마음 상태',card('<p class="small">1점(낮음)부터 5점(높음)까지 기록하세요.</p>'+rating('집중',d.mental.focus,'focus','setMental')+rating('긴장 조절',d.mental.tension,'tension','setMental')+rating('자신감',d.mental.confidence,'confidence','setMental')))+'</div>'
++section('내 골프 관리','<div class="quick-grid">'+[['mental','샷할 때 내 느낌','내 감각 느끼기','training','샷할 때 내 느낌'],['target','실력 테스트','영역별 성공률','training','실력 테스트'],['chart','실수 패턴','반복되는 실수 확인','analysis','실수 패턴'],['clipboard','멘탈·루틴','상태와 스코어 비교','analysis','멘탈·루틴']].map(a=>'<button class="quick" onclick="navigate(\''+a[3]+'\',\''+a[4]+'\')"><span class="quick-icon">'+icon(a[0])+'</span><div><strong>'+a[1]+'</strong><small>'+a[2]+'</small></div></button>').join('')+'</div>')
 +btn(done===18?'라운드 완료하기':done?'라운드 기록 계속 ('+done+'/18홀)':'라운드 기록 시작','navigate(\'record\')','full home-record')}
 function lineChart(scores){if(!scores.length)return noData('완료한 라운드가 필요합니다.');let W=320,H=126,min=Math.min(...scores)-2,max=Math.max(...scores)+2,px=i=>25+(scores.length===1?135:i*270/(scores.length-1)),py=v=>12+(max-v)/(max-min)*83;return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="스코어 추이">'+[min,(min+max)/2,max].map(v=>'<line class="grid" x1="25" x2="300" y1="'+py(v)+'" y2="'+py(v)+'"/><text x="0" y="'+(py(v)+4)+'">'+Math.round(v)+'</text>').join('')+'<path d="'+scores.map((v,i)=>(i?'L':'M')+px(i)+' '+py(v)).join(' ')+'"/>'+scores.map((v,i)=>'<circle cx="'+px(i)+'" cy="'+py(v)+'" r="4"/><text text-anchor="middle" x="'+px(i)+'" y="'+(py(v)-8)+'">'+v+'</text><text text-anchor="middle" x="'+px(i)+'" y="119">'+(i+1)+'회</text>').join('')+'</svg>'}
 function compareRows(s,group,groups){return groups.map(g=>{let a=s.h.filter(h=>h[group]===g);return '<tr><td>'+g+'</td><td>'+a.length+'홀</td><td>'+pct(a.filter(h=>h.strokes-h.putts<=h.par-2).length,a.length)+'</td><td>'+fmt(avg(a.map(h=>h.strokes-h.par)))+'</td></tr>'}).join('')}
 function patternRows(rounds){let pairs=rounds.flatMap(r=>GolfLabTraining.playOrder(r).map((h,i,a)=>[h,a[i+1]]).filter(a=>a.every(Boolean)));let result=[['버디 후 보기 이상',pairs.filter(([a])=>a.strokes<a.par),([,b])=>b.strokes>b.par],['보기 후 연속 보기 이상',pairs.filter(([a])=>a.strokes>a.par),([,b])=>b.strokes>b.par],['더블보기 후 파 이하 회복',pairs.filter(([a])=>a.strokes>=a.par+2),([,b])=>b.strokes<=b.par]];return result.map(([label,arr,f])=>line(label,'<strong class="num">'+pct(arr.filter(f).length,arr.length)+'</strong>',arr.filter(f).length+'/'+arr.length+'회')).join('')}
+// 직접 기록된 기회만 분모에 넣는다. 0퍼트 홀에는 퍼팅 기회가 없다.
+function keyRates(s){
+  const putting=s.h.filter(x=>x.putts>0);
+  return [['페어웨이 안착률',...s.metrics[4].slice(1)],s.metrics[0],
+    ['어프로치 세이브율',...s.metrics[3].slice(1)],
+    ['원퍼트율',putting.filter(x=>x.putts===1).length,putting.length]];
+}
+function rateGraph([title,a,b],index){
+  const rate=pct(a,b);
+  return '<div class="rate"><div>'+title+(index===0||index===2?' <small>추정</small>':'')+'</div>'
+    +'<div class="rate-value"><strong>'+rate+'</strong><small>'+(b?a+' / '+b+'홀':'기록 없음')+'</small></div>'
+    +'<div class="rate-track" aria-hidden="true">'+(b?'<i style="width:'+a/b*100+'%"></i>':'')+'</div></div>';
+}
+function puttByHole(rounds){
+  const bars=Array.from({length:18},(_,i)=>{
+    const putts=rounds.map(r=>r.holes[i]?.putts).filter(n=>n>0);
+    const a=putts.filter(n=>n===1).length,b=putts.length;
+    return '<div role="img" aria-label="'+(i+1)+'번 '+(b?b+'회 중 '+a+'회 원퍼트':'기록 없음')+'">'
+      +'<strong>'+(b?Math.round(a/b*100):'—')+'</strong><div><i style="height:'+(b?a/b*100:0)+'%"></i></div><small>'+(i+1)+'</small></div>';
+  }).join('');
+  return '<div class="between"><h2>홀별 원퍼트율</h2><small>단위 %</small></div><div class="putt-bars">'+bars+'</div>'
+    +'<p class="small">선택 기간의 같은 홀 번호끼리 집계합니다. 0퍼트는 제외합니다.</p>';
+}
+function analysisSummary(s,rounds,registered){
+  const top=s.losses[0],max=Math.max(1,top.v);
+  const score='<div class="score-band"><div><small>평균 스코어 · '+s.n+'회</small><strong>'+fmt(s.score)+'타</strong></div>'+spark(s.scores)
+    +'<div><small>'+(top.v?esc(top.n)+' · 추정':'초과타 없음')+'</small><strong>'+fmt(top.v)+'타<small> / 회</small></strong></div></div>';
+  const graphs='<div class="rate-grid" aria-label="핵심 지표">'+keyRates(s).map(rateGraph).join('')+'</div>';
+  const details=fold('지표 계산 기준','<p>페어웨이 안착은 파4·5에서 방향을 기록한 티샷 중 중앙으로 간 비율입니다. 파온은 파3에서 1타, 파4에서 2타, 파5에서 3타 이내에 그린에 올린 비율입니다.</p><p>어프로치 세이브는 파온을 놓친 홀 중 파 또는 그보다 적은 타수로 마친 비율입니다. 원퍼트율은 퍼팅한 홀 중 한 번에 넣은 비율입니다.</p>');
+  const history=rounds.slice().reverse().map(r=>line(esc(r.course||'골프장 미입력'),'<strong class="num">'+r.holes.reduce((t,x)=>t+x.strokes,0)+'타</strong>',esc(r.date)+' · '+esc(r.kind))).join('');
+  return '<div class="two performance">'+card(score+graphs+details,'rates-card')+solutionCard(taskInfo())+'</div>'
+    +'<div class="two spaced">'+card(puttByHole(rounds)+'<div class="spaced">'+btn('버디 트라이 존 보기',"navigate('analysis','퍼팅')",'full secondary')+'</div>')
+    +card('<h2>라운드당 손실 요인</h2>'+s.losses.map(l=>bar(esc(l.n),fmt(l.v),max,'타','loss')).join('')
+      +'<p class="small spaced">파를 초과한 타수를 중복 없이 나눈 추정치입니다.</p>'+fold('스코어 추이',lineChart(s.scores))
+      +fold('구질과 퍼팅 지표',[1,2,5,6].map(i=>rateGraph(s.metrics[i],1)).join('')))+'</div>'
+    +'<div class="spaced">'+fold('다음 목표',TrainingUI.goalsView())+fold('라운드 기록',history+registrationSummary(registered,s.n))+'</div>';
+}
 function analysis(){let scope=analysisTab==='퍼팅'?puttingZone.period:period,rounds=chosenRounds(scope),s=stats(rounds),tabs=['요약','퍼팅','실수 패턴','멘탈·루틴','세부 비교','목표·리포트'],h='<div class="topline"><div><div class="eyebrow">나의 경기력</div><h1>분석</h1></div><select '+(s.n?'':'hidden ')+'aria-label="분석 기간" style="width:112px" onchange="setAnalysisPeriod(this.value)">'+['최근 5회','최근 10회','전체'].map(x=>'<option '+(x===scope?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="tabs" role="tablist">'+tabs.map(x=>tab(x,analysisTab===x,"analysisTab='"+x+"';render()")).join('')+'</div>';
 const registered=registeredScores(), pending=draftNotice();
 h+=pending;
 if(analysisTab==='요약'){
-  h+=registrationSummary(registered,s.n);
+  if(!s.n)h+=registrationSummary(registered,s.n);
   if(!s.n){
     const hint=card('<h2>홀별 분석</h2><p class="body spaced">18홀을 기록하고 라운드를 완료하면 손실 타수와 퍼팅을 분석할 수 있어요.</p>'
       +(pending?'':'<div class="spaced">'+btn('라운드 기록 시작',"navigate('record')",'full')+'</div>'));
@@ -192,7 +245,7 @@ if(analysisTab==='요약'){
   h+='<div class="score-note">'+btn(registered.length?'등록 스코어 보기':'분석 요약 보기',"navigate('analysis','요약')",'full secondary')+'</div>';
 }
 if(analysisTab==='퍼팅')return h+GolfLabPuttingZone.render(rounds,puttingZone);
-if(analysisTab==='요약'){return h+'<div class="two">'+card('<h2>평균 스코어</h2><div class="between"><div class="scorebig">'+fmt(s.score)+'<span style="font-size:18px"> 타</span></div><small>'+s.n+'라운드</small></div>'+lineChart(s.scores),'score-card')+card('<h2>라운드당 손실 요인</h2><p class="small spaced">파보다 더 친 타수를 겹치지 않게 나눈 추정치입니다. 그 밖의 초과타는 원인을 정하지 않습니다.'+(period==='최근 5회'?'':' 훈련 추천은 최근 5라운드 기준입니다.')+'</p>'+s.losses.map(l=>bar(l.n,s.n?fmt(l.v):0,Math.max(1,...s.losses.map(a=>a.v)),'타','loss')).join('')+(s.n?'':'<p class="small">기록이 필요합니다.</p>'),'analysis-loss')+'</div>'+section('핵심 지표','<div class="metric-grid">'+s.metrics.map(([n,a,b])=>'<div class="metric"><small>'+n+'</small><strong>'+pct(a,b)+'</strong><div class="tiny">'+a+' / '+b+'홀</div></div>').join('')+'</div>')+section('퍼팅 분석',card('<h3>버디 트라이 존</h3><p class="small spaced">거리별 원펏률과 굿롤률로 나의 퍼팅 범위를 확인하세요.</p><div class="spaced">'+btn('퍼팅 분석 보기',"navigate('analysis','퍼팅')",'full secondary')+'</div>'))+TrainingUI.goalsView()+section('훈련 과제',card('<h3>'+taskInfo().name+'</h3><p class="small spaced">'+taskInfo().reason+'</p><div class="spaced">'+btn('연습 프로그램 보기','navigate(\'training\')','full')+'</div>'))+section('라운드 기록',card(rounds.length?rounds.slice().reverse().map(r=>line(esc(r.course||'골프장 미입력'),'<strong class="num">'+r.holes.reduce((t,x)=>t+x.strokes,0)+'타</strong>',esc(r.date)+' · '+esc(r.kind))).join(''):noData('저장된 라운드가 없습니다.')))}
+if(analysisTab==='요약')return h+analysisSummary(s,rounds,registered);
 if(analysisTab==='실수 패턴'){let early=rounds.flatMap(r=>GolfLabTraining.playOrder(r).slice(0,3)),late=rounds.flatMap(r=>GolfLabTraining.playOrder(r).slice(-3));return h+section('스코어 후 다음 홀',card(patternRows(rounds)+'<p class="small spaced">발생 빈도이며 심리적 원인을 의미하지는 않습니다.</p>'))+section('경기 흐름',card(line('초반 3홀 · 홀당 파 대비','<strong class="num">'+fmt(avg(early.map(x=>x.strokes-x.par)))+'</strong>')+line('후반 3홀 · 홀당 파 대비','<strong class="num">'+fmt(avg(late.map(x=>x.strokes-x.par)))+'</strong>')+[3,4,5].map(p=>{let a=s.h.filter(x=>x.par===p);return line('파'+p+' 홀 평균','<strong class="num">'+fmt(avg(a.map(x=>x.strokes)))+'타</strong>',a.length+'홀')}).join('')))+section('첫 퍼팅 성공률',card([[0,1],[1,2],[2,3],[3,5],[5,10],[10,1000]].map(([a,b])=>{let q=s.h.filter(x=>x.first>a&&x.first<=b);return line(b===1000?'10m 초과':a+'~'+b+'m','<strong class="num">'+pct(q.filter(x=>x.putts===1).length,q.length)+'</strong>',q.length+'회')}).join('')))}
 if(analysisTab==='멘탈·루틴'){let group=['focus','tension','confidence'],nm=['집중','긴장 조절','자신감'];return h+section('현재 상태',card(rating('집중',db.draft.mental.focus,'focus','setMental')+rating('긴장 조절',db.draft.mental.tension,'tension','setMental')+rating('자신감',db.draft.mental.confidence,'confidence','setMental')))+section('마음 상태별 평균 스코어', '<div class="stack">'+group.map((k,i)=>card('<h3>'+nm[i]+'</h3><div class="table-wrap"><table class="table"><tr><th>점수</th><th>라운드</th><th>평균 타수</th></tr>'+[1,2,3,4,5].map(n=>{let a=rounds.filter(r=>r.mental[k]===n);return '<tr><td>'+n+'점</td><td>'+a.length+'회</td><td>'+fmt(avg(a.map(r=>r.holes.reduce((t,x)=>t+x.strokes,0))))+'</td></tr>'}).join('')+'</table></div>')).join('')+'</div>')+section('루틴과 스코어',card(['완료','미완료'].map(x=>{let a=s.h.filter(y=>y.routine===x);return line('루틴 '+x,'<strong class="num">'+fmt(avg(a.map(y=>y.strokes-y.par)))+'타</strong>',a.length+'홀 · 홀당 파 대비')}).join('')+'<p class="small spaced">표본 수와 코스 난이도에 따라 달라질 수 있으며 인과관계를 뜻하지 않습니다.</p>'))}
 if(analysisTab==='세부 비교'){return h+['wind','shape'].map((k,i)=>section(i?'구질별 비교':'바람별 비교',card('<div class="table-wrap"><table class="table"><tr><th>구분</th><th>표본</th><th>파온률</th><th>파 대비</th></tr>'+compareRows(s,k,i?['주구질','반대구질']:['맞바람','뒷바람','옆바람','무풍'])+'</table></div>'))).join('')+section('대회와 연습',card(['대회','연습'].map(k=>{let a=stats(rounds.filter(r=>r.kind===k));return line(k,'<strong class="num">'+fmt(a.score)+'타</strong>',a.n+'라운드')}).join('')))}
@@ -208,9 +261,9 @@ const skillTests=[['드라이버','목표 구역 안착'],['아이언','목표 �
 function setTest(i,k,v){let o=db.tests[i]??{tries:10,success:0};o[k]=Math.max(0,Math.min(1000,Math.round(+v||0)));o.tries=Math.max(1,o.tries);o.success=Math.min(o.tries,o.success);db.tests[i]=o;save();render()}
 function addClub(){let club=$('#newclub').value.trim(),carry=+$('#carry').value;if(!club||!Number.isFinite(carry)||carry<=0){toast('클럽과 캐리 거리를 입력해 주세요.');return}db.clubs.push({club,carry});if(save()){render();toast('클럽을 저장했습니다.')}else{render()}}
 function deleteClub(i){db.clubs.splice(i,1);save();render()}
-function training(){let tabs=['오늘의 훈련','입스 자가점검','실력 테스트','클럽 비거리','학습 노트'],h='<div class="topline"><div><div class="eyebrow">나를 위한 연습</div><h1>훈련</h1></div></div><div class="tabs">'+tabs.map(x=>tab(x,trainingTab===x,"trainingTab='"+x+"';render()")).join('')+'</div>';
+function training(){let tabs=['오늘의 훈련','샷할 때 내 느낌','실력 테스트','클럽 비거리','학습 노트'],h='<div class="topline"><div><div class="eyebrow">나를 위한 연습</div><h1>훈련</h1></div></div><div class="tabs">'+tabs.map(x=>tab(x,trainingTab===x,"trainingTab='"+x+"';render()")).join('')+'</div>';
 if(trainingTab==='오늘의 훈련')return h+TrainingUI.todayView();
-if(trainingTab==='입스 자가점검')return h+TrainingUI.yipsView();
+if(trainingTab==='샷할 때 내 느낌')return h+TrainingUI.yipsView();
 if(trainingTab==='실력 테스트'){return h+card('<h2>골프 실력 테스트</h2><p class="small spaced">동일한 거리·목표 조건에서 시도 및 성공 횟수를 기록하세요. 점수는 단순 성공률입니다.</p>'+skillTests.map(([n,d],i)=>{let o=db.tests[i]||{tries:10,success:0};return '<div class="rowline"><div class="grow"><h3>'+n+'</h3><small>'+d+'</small><div class="flex spaced">'+field('시도','<input type="number" min="1" value="'+o.tries+'" onchange="setTest('+i+',\'tries\',this.value)">')+field('성공','<input type="number" min="0" max="'+o.tries+'" value="'+o.success+'" onchange="setTest('+i+',\'success\',this.value)">')+'</div></div><strong class="num" style="font-size:24px">'+(db.tests[i]?pct(o.success,o.tries):'—')+'</strong></div>'}).join('')+'<p class="small spaced">입력 시 자동 저장됩니다. 테스트 간 난이도가 다르므로 단순 점수의 직접 비교는 주의하세요.</p>')}
 if(trainingTab==='클럽 비거리'){return h+section('나의 캐리 거리',card(db.clubs.length?db.clubs.map((r,i)=>'<div class="listrow"><div class="grow">'+bar(esc(r.club),r.carry,Math.max(...db.clubs.map(x=>x.carry),1),'m')+'</div><button class="icon-btn" aria-label="삭제" onclick="deleteClub('+i+')">'+icon('x')+'</button></div>').join(''):noData('측정한 캐리 거리를 입력하세요.')))+section('클럽 추가',card(field('클럽','<input id="newclub" placeholder="예: 7번 아이언">')+field('캐리 거리 (m)','<input id="carry" type="number" min="1" placeholder="145">')+btn('저장','addClub()','full')))}
 return h+section('학습 콘텐츠',card('<h3>나의 연습 메모</h3><p class="small spaced">루틴, 집중, 거리 조절 중 오늘 확인하고 싶은 내용을 기록하세요.</p>'+field('메모','<textarea rows="5" onchange="db.learning=this.value;save()" placeholder="오늘의 연습 과정과 느낀 점">'+esc(db.learning||'')+'</textarea>')+btn('메모 저장','if(save())toast(\'저장했습니다.\')','full')))+section('GNPT 교육',card('<p>골프 심리·루틴·운동학습 교육 콘텐츠를 연결할 수 있는 영역입니다.</p><p class="small spaced">정식 강의 자료 및 영상 연결은 추후 설정이 필요합니다.</p>'))}
@@ -242,7 +295,7 @@ function setStartHole(v){
 }
 function windMinutes(w,i){
   const [h,m]=w.time.split(':').map(Number);
-  return 60*h+m+(orderIndex(w,i)+0.5)*w.duration/18;
+  return 60*h+m+orderIndex(w,i)*w.duration/18;
 }
 function forecastRows(plan,{hourly,bearings,hourlyMax=false}){
   if(!Array.isArray(bearings)||bearings.length!==18||!Array.isArray(hourly?.time))throw Error('FORMAT');
@@ -259,15 +312,14 @@ function forecastRows(plan,{hourly,bearings,hourlyMax=false}){
     };
     const speed=blend(hourly.wind_speed_10m);
     // Open-Meteo reports the maximum for the preceding hour, not an instantaneous gust.
-    const peak=hourly.wind_gusts_10m?.[b];
+    const end=hourKey(h+1);
+    const peak=hourly.gustByEnd?.[end]??hourly.wind_gusts_10m?.[hourly.time.indexOf(end)];
     const gust=hourlyMax?(Number.isFinite(peak)&&peak>=0?peak:null):blend(hourly.wind_gusts_10m);
     const from=blend(hourly.wind_direction_10m,true);
     if(speed===null)return null;
-    // 시간대가 달라 돌풍이 평균보다 낮게 나오면 틀린 값처럼 보이므로 비워 둔다.
-    const shownGust=gust!==null&&gust<speed?null:gust;
-    if(!angle(bearings[i])||from===null)return {area:true,from,speed,gust:shownGust};
-    return {speed,gust:shownGust??0,dir:speed===0?0:(from+540-bearings[i])%360,
-      measured:true,directed:true,gustSet:shownGust!==null};
+    if(!angle(bearings[i])||from===null)return {area:true,from,speed,gust};
+    return {speed,gust:gust??0,dir:speed===0?0:(from+540-bearings[i])%360,
+      measured:true,directed:true,gustSet:gust!==null};
   });
 }
 function previewKey(w){return JSON.stringify([storageMode(),sheetKey(w),w.duration])}
@@ -281,9 +333,24 @@ function forecastProblem(code){
     FORMAT:'날짜 또는 예보 단위를 확인할 수 없습니다.',NO_DATA:'해당 라운드 시간에 제공되는 풍속이 없습니다.',
     LIMIT:'예보 요청이 많습니다. 잠시 후 다시 시도해 주세요.'})[code]||'기상 예보를 가져오지 못했습니다. 연결 상태를 확인하고 다시 시도해 주세요.';
 }
-function bearingLabel(from){
-  if(!Number.isFinite(from))return '풍향 미제공';
-  return ['북','북북동','북동','동북동','동','동남동','남동','남남동','남','남남서','남서','서남서','서','서북서','북서','북북서'][Math.round(from/22.5)%16]+'풍';
+// 야디지북에 있는 그린 방위각만 기기에 저장한다. 예보와 수동 입력은 분리한다.
+function directionKey(w,i){
+  return 'golflab-bearing:'+JSON.stringify([storageMode(),w.course,windCourse(w,i),i%9]);
+}
+function withDirections(plan,data){
+  const bearings=data.bearings.map((v,i)=>{
+    const local=read(directionKey(plan,i),null);
+    return Number.isFinite(local)&&local>=0&&local<360?local:v;
+  });
+  return forecastRows(plan,{...data,bearings});
+}
+function setGreenBearing(v){
+  if(!previewActive())return;
+  const w=db.wind,key=directionKey(w,w.hole);
+  if(v!==''&&(!Number.isFinite(+v)||+v<0||+v>=360))return toast('0도 이상 360도 미만으로 입력해 주세요.');
+  try{if(v==='')localStorage.removeItem(key);else localStorage.setItem(key,JSON.stringify(+v))}
+  catch{return toast('그린 방향을 저장하지 못했습니다.')}
+  windPreview.rows=withDirections(w,windPreview.data);render();
 }
 async function lookupWind(){
   if(!hasWindSource()||!sheetConfigured(db.wind)||windState==='loading')return;
@@ -295,9 +362,9 @@ async function lookupWind(){
   try{
     const data=await globalThis.GolfLabWindSource.forecast(plan);
     if(!current())return;
-    const rows=forecastRows(plan,data);
+    const rows=withDirections(plan,data);
     if(!rows.some(Boolean)||typeof data.credit!=='string'||!data.credit.trim())throw Error('NO_DATA');
-    windState='';windPreview={key,rows,credit:data.credit,provider:data.provider};
+    windState='';windPreview={key,rows,data,credit:data.credit,provider:data.provider};
     render();
   }catch(error){
     if(!current())return;
@@ -344,9 +411,9 @@ function windCourse(w,i){return (i<9)===((w.startHole||1)<=9)?w.front:w.back}
 function courseName(v){return ['1~9홀','10~18홀'].includes(v)?'':v}
 function holeName(w,i){
   const name=courseName(windCourse(w,i));
-  return name?name+' '+(i%9+1)+'번 홀':(i+1)+'번 홀';
+  return name?name+' '+(i%9+1)+'번':(i+1)+'번';
 }
-function windHeader(w){return [w.course,w.front+' → '+w.back,w.date,(w.startHole||1)+'번 홀 출발', '티오프 '+w.time].join(' · ')}
+function windHeader(w){return [w.course,w.front+' → '+w.back,w.date,(w.startHole||1)+'번 출발', '티오프 '+w.time].join(' · ')}
 function sheetKey(w){return JSON.stringify([w.course,w.date,w.time,w.front,w.back,w.startHole||1])}
 function sheetConfigured(w){return !!(w.course&&w.front&&w.back&&w.time&&w.duration)}
 function windDefaults(){
@@ -369,7 +436,7 @@ function windSetup(){
     +entry('먼저 도는 코스 이름','front','text',courseName(d.front),'placeholder="선택 입력 · 예: 레이크"')
     +entry('다음 코스 이름','back','text',courseName(d.back),'placeholder="선택 입력"')
     +entry('예상 소요 시간 (분)','duration','number',d.duration??270,'min="1" max="1440" step="1" inputmode="numeric"')
-    +'<p class="small">라운드 설정에 함께 저장합니다. 홀별 시각은 각 홀의 예상 중간 시각입니다. '+(hasWindSource()?'저장하면 골프장 위치의 예보를 자동으로 불러옵니다.':'자동 예보는 연결 전입니다. '+(prefs.demo?'예시 바람으로 표시합니다.':'풍향과 풍속은 직접 입력합니다.'))+'</p>'
+    +'<p class="small">라운드 설정에 함께 저장합니다. 두 번째 티샷 시각부터는 라운드 소요 시간으로 추정합니다. '+(hasWindSource()?'저장하면 골프장 위치의 예보를 자동으로 불러옵니다.':'자동 예보는 연결 전입니다. '+(prefs.demo?'예시 바람으로 표시합니다.':'풍향과 풍속은 직접 입력합니다.'))+'</p>'
     +'<button type="submit" class="btn full spaced">18홀 바람 보기</button></form>';
 }
 function applyWindPlan(raw){
@@ -420,8 +487,8 @@ function applyWindPlan(raw){
 function windNoteKey(w,i){return sheetKey(w)+'-'+(i+1)}
 function windReading(w){
   if(!w)return {ready:false,c:null,label:'예보 자료 부족',arrow:'—',speed:'—',gust:'—'};
-  if(w.area)return {ready:true,c:null,label:w.speed===0?'무풍':bearingLabel(w.from),
-    arrow:w.speed>0&&Number.isFinite(w.from)?windArrows[Math.round((w.from+180)/45)%8]:'—',
+  if(w.area)return {ready:true,c:null,label:w.speed===0?'무풍':Number.isFinite(w.from)?'홀 방향 미확인':'풍향 미제공',
+    arrow:'—',
     speed:fmt(w.speed),gust:fmt(w.gust)};
   const measured=w.measured??(w.speed>0);
   const directed=w.directed??(w.speed>0);
@@ -460,6 +527,15 @@ function saveWindInputs(){
   const r=windReading(w);
   if(save()){render();if(r.ready)window.scrollTo({top:0,behavior:'instant'});toast(r.ready?'바람을 분석했습니다.':r.measured?'바람 방향을 선택해 주세요.':'평균 풍속을 입력해 주세요.')}
 }
+const windHeight='골프장 지표면 10m 높이의 예상 바람';
+function sheetBasis(){
+  return {legend:'티박스 → 그린 기준 · ↓ 맞바람 ↑ 뒷바람'};
+}
+function arrowCell(w,r){
+  const title=esc(r.label);
+  if(r.arrow==='—')return '<span role="img" aria-label="'+title+'">—</span>';
+  return '<span class="sheet-arrow" role="img" aria-label="'+title+', 위가 그린" style="--rot:'+w.dir+'deg">'+icon('arrow')+'</span>';
+}
 function wind(){
   const d=db.wind,i=d.hole,rowsData=windRows(),w=rowsData[i],r=windReading(w),c=r.c;
   if(!sheetConfigured(d)||sheetKey(d)!==sheetKey(windDefaults())){
@@ -471,45 +547,68 @@ function wind(){
   const top='<div class="topline"><div><div class="eyebrow">'+esc(d.course)+' · '+esc(d.time)+'</div><h1>홀별 바람</h1></div>'+btn('라운드 설정',"openModal('wind')",'secondary smallbtn')+'</div>';
   const api=globalThis.GolfLabWindSource;
   const supported=hasWindSource()&&(!api.supports||api.supports(d.course));
-  const source=previewActive()?(windPreview.provider==='open-meteo'?'골프장 주변 10m 높이의 예상 바람':'예보 · '+esc(windPreview.credit)):prefs.demo?(supported?'예시 데이터 · 실제 예보를 보려면 아래에서 조회하세요.':'예시 데이터'):'직접 입력한 바람 기준';
-  const credit=previewActive()&&windPreview.provider==='open-meteo'
-    ?'<p class="small"><a href="https://open-meteo.com/" rel="noreferrer" target="_blank">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">CC BY 4.0</a> · 검수용 시간별 예보를 보간했습니다. 돌풍은 해당 시간대의 1시간 최댓값입니다.</p>':'';
+  const source=previewActive()?windHeight:prefs.demo?(supported?'예시 데이터 · 실제 예보를 보려면 아래에서 조회하세요.':'예시 데이터'):'직접 입력한 바람 기준';
+  const credit=!previewActive()?'':'<p class="small spaced">'+esc(windPreview.credit)
+    +(windPreview.credit.includes('Open-Meteo')?' · <a href="https://open-meteo.com/" rel="noreferrer" target="_blank">예보 출처</a>':'')
+    +(windPreview.credit.includes('OpenStreetMap')?' · <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">지도 출처</a>':'')
+    +' · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">예보 이용 조건</a></p>';
   const switchView=windState==='loading'?'<p role="status">시간별 바람을 불러오는 중입니다.</p>'
     :!hasWindSource()?'':!supported?'<p class="small">'+forecastProblem('LOCATION')+'</p>'
     :previewActive()?btn(prefs.demo?'예시 입력 보기':'직접 입력 보기','useManualWind()','secondary full')
     :(windState?'<p role="alert">'+esc(windState)+'</p>':'')+btn(windState?'예보 다시 조회':'홀별 예보 조회','lookupWind()','full');
-  const header='<p class="body">'+esc(d.date)+' · '+(d.startHole||1)+'번 홀 출발 · '+esc(d.front)+' → '+esc(d.back)+'</p>'
-    +(windState?'':'<p class="small">'+source+'</p>')+switchView;
-  const area=w?.area;
-  const direction=area?'<p class="body">골프장 기준 · '+r.label+(Number.isFinite(w.from)&&w.speed>0?' ('+Math.round(w.from)%360+'°)':'')+'</p>'
-    +(Number.isFinite(w.from)&&w.speed>0?'<div class="wind-arrow" role="img" aria-label="'+r.label+', 위가 북쪽" style="--rot:'+(w.from+180)%360+'deg"><span class="green">북</span>'+icon('arrow')+'<span class="tee">남</span></div>':'')
-    :previewActive()&&!w?'<p class="small">이 시각의 예보가 없습니다.</p>'
-    :'<div class="wind-arrow" style="--rot:'+(w?.dir??0)+'deg"><span class="green">그린</span>'+(c&&w.speed?icon('arrow'):'—')+'<span class="tee">티박스</span></div>';
-  const result=card('<div class="between"><h2>'+esc(holeName(d,i))+'</h2><span class="tag">'+(area?'지역 예보':r.label)+'</span></div>'
-    +'<p class="body">예상 중간 시각 · '+windSchedule(d,i)+'</p>'+direction
-    +'<div class="metric-grid" style="grid-template-columns:1fr 1fr"><div class="metric"><small>'+(previewActive()?'예상 풍속':'평균 풍속')+' (m/s)</small><strong>'+r.speed+'</strong></div><div class="metric"><small>'+(previewActive()?'최대 돌풍':'최대 풍속')+' (m/s)</small><strong>'+r.gust+'</strong></div></div>'
-    +(area?'<p class="small">화살표는 바람이 불어가는 쪽이고, 위가 북쪽입니다. 홀 방향 자료가 없어 맞바람과 뒷바람은 구분하지 않습니다.</p>':previewActive()&&!w?'':
-      line(c&&Math.abs(c.along)>1e-6?(c.along<0?'맞바람 성분':'뒷바람 성분'):'앞뒤 성분',part(c?.along))
-      +line('옆바람 성분',part(c?.cross))
-      +line('150m 샷 거리 변화',c&&d.factor!=null?fmt(c.along*d.factor)+' m':'—','직접 설정한 거리 계수 기준 추정'))+credit);
+  const forecast=previewActive(),basis=sheetBasis();
+  const header='<p class="body">'+esc(d.date)+' · '+esc(d.front)+' → '+esc(d.back)+'</p>'
+    +(windState?'':'<p class="small">'+source+'</p>')+(forecast?'':switchView);
+  const custom=forecast?read(directionKey(d,i),null):null;
+  const calibration=forecast&&w&&w.speed>0&&(Number.isFinite(w.from)||c)
+    ?fold(custom!=null?'직접 설정한 그린 방향 · '+esc(custom)+'°':'그린 방향 설정',
+      '<p class="small">야디지북의 티박스 → 그린 방위각을 입력하면 이 기기에 저장됩니다.</p>'
+      +'<div class="flex spaced"><input type="number" id="bearing" inputmode="decimal" aria-label="그린 방위각" placeholder="0~359°" min="0" max="359.99" value="'+esc(custom??'')+'">'
+      +btn('적용',"setGreenBearing(document.getElementById('bearing').value)",'secondary')+'</div>'
+      +(custom!=null?btn('설정 지우기',"setGreenBearing('')",'secondary full spaced'):'') ):'';
+  const note='<textarea rows="2" aria-label="홀 공략 메모" onchange="saveWindNote(this.value)">'+esc(db.notes[windNoteKey(d,i)]||'')+'</textarea>';
+  const result=card('<div class="between"><h2>'+esc(holeName(d,i))+'</h2><strong>티샷 · '+windSchedule(d,i)+'</strong></div>'
+    +'<div class="tee-focus"><div>'+arrowCell(w,r)+'<b>'+esc(r.label)+'</b></div>'
+    +'<div><small>'+(forecast?'예상 풍속':'평균 풍속')+'</small><strong>'+r.speed+'</strong></div>'
+    +'<div><small>최대 풍속</small><strong>'+r.gust+'</strong></div></div>'
+    +'<div class="sheet-meta"><span>'+basis.legend+'</span><span>m/s</span></div>'
+    +(forecast&&w&&r.gust!=='—'&&Number(r.gust)<Number(r.speed)?'<p class="small">티샷 시각의 보간 풍속과 시간대별 돌풍 예보가 달라 최대값이 더 작게 표시됩니다.</p>':'')
+    +(forecast&&w&&r.gust==='—'?'<p class="small">이 시간대의 최대 돌풍 예보가 없습니다.</p>':'')
+    +(c?fold('바람 성분과 150m 샷 거리',line(Math.abs(c.along)>1e-6?(c.along<0?'맞바람 성분':'뒷바람 성분'):'앞뒤 성분',part(c.along))
+      +line('옆바람 성분',part(c.cross))+line('150m 샷 거리 변화',d.factor!=null?fmt(c.along*d.factor)+' m':'—','직접 설정한 거리 계수 기준 추정')):'')
+    +(!c?calibration:'')
+    +(forecast?fold('공략 메모'+(c?' · 그린 방향 설정':''),note+(c?calibration:'')):''),'tee-card');
   const controls=previewActive()||windState==='loading'?'':card('<h2>선택 홀 바람 입력</h2><p class="small spaced">티박스에서 그린을 바라본 방향 기준 · ↓ 맞바람 · ↑ 뒷바람</p>'
-    +field('방향','<div class="hole-grid" style="grid-template-columns:repeat(4,1fr)">'+windArrows.map((x,j)=>choice(x,r.directed?angle:null,"setWindField('dir',"+j*45+')')).join('')+'</div>')
+    +field('방향','<div class="hole-grid wind-picker" style="grid-template-columns:repeat(4,1fr)">'+windArrows.map((x,j)=>'<button class="choice'+(r.directed&&angle===x?' active':'')+'" aria-pressed="'+!!(r.directed&&angle===x)+'" aria-label="'+x+' '+windDirection(j*45)+'" onclick="setWindField(\'dir\','+j*45+')" style="--rot:'+j*45+'deg">'+icon('arrow')+'</button>').join('')+'</div>')
     +field('평균 풍속 (m/s)',numberInput('speed',r.measured?w.speed:'',"setWindField('speed',this.value)"))
     +field('최대 풍속 (m/s)',numberInput('gust',r.gust!=='—'?w.gust:'',"setWindField('gust',this.value)"))
     +field('거리 보정 계수 (m / m/s)',numberInput('factor',d.factor??'','setWindFactor(this.value)')+'<small>선택 입력 · 단순 추정이므로 공식 대회에서는 사용하지 마세요.</small>')
-    +field('홀 공략 메모','<textarea rows="3" onchange="saveWindNote(this.value)">'+esc(db.notes[windNoteKey(d,i)]||'')+'</textarea>')
+    +field('홀 공략 메모',note)
     +btn('바람 분석 및 메모 저장','saveWindInputs()','full'));
   const rows=playingOrder(d).map(j=>{
-    const row=windReading(rowsData[j]);
-    return '<tr onclick="setWindHole('+j+')" style="cursor:pointer;'+(i===j?'background:var(--green2)':'')+'"><td><button aria-label="'+(j+1)+'번 홀 선택">'+(j+1)+'</button></td><td>'+windSchedule(d,j)+'<br><small>'+esc(holeName(d,j))+'</small></td><td>'+row.arrow+' '+row.label+'</td><td>'+row.speed+'</td><td>'+row.gust+'</td></tr>';
+    const row=windReading(rowsData[j]),name=esc(holeName(d,j));
+    return '<tr onclick="setWindHole('+j+')"'+(i===j?' class="selected"':'')+'>'
+      +'<td><button aria-label="'+name+' 선택" aria-pressed="'+(i===j)+'">'+name+'</button></td>'
+      +'<td>'+windSchedule(d,j).replace('익일 ','익일<br>')+'</td><td>'+arrowCell(rowsData[j],row)+'</td>'
+      +'<td>'+row.speed+'</td><td>'+row.gust+'</td></tr>';
   });
   if(windState)return top+header+(windState==='loading'?'':btn(prefs.demo?'예시 입력 보기':'직접 입력 보기','useManualWind()','secondary full spaced'));
-  return top+header+'<div class="'+(previewActive()?'spaced':'two spaced')+'">'+result+controls+'</div>'+section('18홀 바람표',card('<div class="table-wrap"><table class="table"><tr><th>홀</th><th>예상</th><th>방향</th><th>'+(previewActive()?'풍속':'평균')+'</th><th>'+(previewActive()?'돌풍':'최대')+'</th></tr>'+rows.join('')+'</table></div><p class="small spaced">풍속 단위 m/s'+(rowsData.some(x=>x?.area)?' · 화살표는 바람이 불어가는 쪽, 위가 북쪽':rowsData.some(x=>x)?' · 화살표는 위가 그린 쪽':'')+'</p><div class="flex spaced">'+btn('시트 문구 복사','copyWind()','secondary')+btn('시트 이미지 저장','saveWindImage()')+'</div>'));
+  const missing=forecast?rowsData.filter(x=>x?.area&&x.speed>0&&Number.isFinite(x.from)).length:0;
+  const sheet='<div class="sheet-meta"><b>18홀 바람표</b><span>'+(missing?'방향 미확인 '+missing+'개 · ':'')+'m/s</span></div>'
+    +'<table class="table wind-sheet" aria-label="18홀 바람표, 풍속 단위 m/s"><thead><tr><th>코스</th><th>티샷</th><th>방향</th><th>'+(forecast?'예상':'평균')+' 풍속</th><th>최대 풍속</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>'
+    +(forecast?'<p class="small spaced">최대 풍속은 티샷 시간대의 최대 돌풍 예보입니다. 두 번째 홀부터 시각은 추정치입니다. —는 무풍 또는 자료 부족입니다.</p>':'')
+    +'<div class="flex spaced">'+btn('시트 문구 복사','copyWind()','secondary')+btn('시트 이미지 저장','saveWindImage()')+'</div>';
+  return top+header+'<div class="spaced">'+result+controls+'</div><div class="spaced">'+card(sheet+credit,'wind-card')+'</div>'+(forecast?'<div class="spaced">'+switchView+'</div>':'');
 }
 function windText(){
-  const w=db.wind;
-  return [windHeader(w),previewActive()?'예보 · '+windPreview.credit+(windPreview.rows.some(x=>x?.area)?' · 골프장 기준 풍향(화살표 위가 북쪽)':'')+(windPreview.provider==='open-meteo'?' · https://open-meteo.com/ · https://creativecommons.org/licenses/by/4.0/':''):prefs.demo?'예시 바람표':'직접 입력 바람표',previewActive()?'홀 | 코스 | 예상 중간 시각 | 바람 | 풍속(m/s) | 직전 1시간 최대 돌풍(m/s, 해당 구간 종료 시점 기준)':'홀 | 코스 | 예상 중간 시각 | 바람 | 평균(m/s) | 최대(m/s)',
-    ...playingOrder(w).map(i=>{const r=windReading(windRows()[i]);return [i+1,windCourse(w,i),windSchedule(w,i),r.arrow+' '+r.label,r.speed,r.gust].join(' | ')})].join('\n');
+  const w=db.wind,data=windRows(),forecast=previewActive();
+  const source=forecast?windHeight+' · '+windPreview.credit+(windPreview.provider==='open-meteo'?' · https://open-meteo.com/ · https://creativecommons.org/licenses/by/4.0/':''):prefs.demo?'예시 바람표':'직접 입력 바람표';
+  const key='티박스에서 그린을 바라본 방향'+(forecast?' · 최대 풍속은 시간대별 최대 돌풍':'');
+  return [windHeader(w),source+' · '+key,'번호 | 코스 | 티샷 | 방향 | '+(forecast?'예상':'평균')+' 풍속(m/s) | 최대 풍속(m/s)',
+    ...playingOrder(w).map(i=>{
+      const r=windReading(data[i]),arrow=r.arrow;
+      return [i+1,holeName(w,i),windSchedule(w,i),arrow,r.speed,r.gust].join(' | ');
+    })].join('\n');
 }
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('복사했습니다.')}catch{const e=document.createElement('textarea');e.value=t;document.body.append(e);e.select();document.execCommand('copy');e.remove();toast('복사했습니다.')}}
 function copyWind(){copyText(windText())}function copyReport(){let s=stats(chosenRounds());
@@ -520,7 +619,39 @@ if(!s.n){
   return;
 }
 copyText('골프랩 경기력 리포트'+(prefs.demo?' (예시)':'')+'\n최근 '+s.n+'라운드 평균 '+fmt(s.score)+'타\n'+s.metrics.map(([n,a,b])=>n+' '+pct(a,b)).join('\n')+'\n추천 훈련: '+taskInfo().name)}
-function saveWindImage(){let canvas=document.createElement('canvas');canvas.width=800;canvas.height=1120;let ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,800,1120);ctx.fillStyle='#194b38';ctx.fillRect(0,0,800,108);ctx.fillStyle='#fff';ctx.font='bold 32px sans-serif';ctx.fillText(previewActive()&&windPreview.rows.some(x=>x?.area)?'골프랩 | 18홀 예상 시각별 골프장 바람':'골프랩 | 18홀 바람표',32,47);ctx.font='21px sans-serif';ctx.fillText(windHeader(db.wind)+(previewActive()?' · 예보 · '+windPreview.credit:prefs.demo?' · 예시':' · 직접 입력'),32,83,736);ctx.font='bold 24px sans-serif';ctx.fillStyle='#15231e';['홀','예상 중간','방향',previewActive()?'풍속(m/s)':'평균(m/s)',previewActive()?'돌풍(m/s)':'최대(m/s)'].forEach((v,i)=>ctx.fillText(v,[30,105,295,495,645][i],147));ctx.font='23px sans-serif';playingOrder(db.wind).forEach((i,slot)=>{const a=windRows()[i];let y=185+slot*48;if(slot%2===0){ctx.fillStyle='#eef3ef';ctx.fillRect(15,y-29,770,47)}ctx.fillStyle='#15231e';const r=windReading(a);[String(i+1),windSchedule(db.wind,i),r.arrow+' '+r.label,r.speed,r.gust].forEach((v,j)=>ctx.fillText(v,[30,105,295,495,645][j],y))});if(previewActive()&&windPreview.provider==='open-meteo'){ctx.font='16px sans-serif';ctx.fillText('open-meteo.com · 시간별 예보 보간 · https://creativecommons.org/licenses/by/4.0/',30,1065,740);ctx.fillText((windPreview.rows.some(x=>x?.area)?'화살표는 바람이 불어가는 쪽, 위가 북쪽':'화살표는 위가 그린 쪽')+' · 돌풍은 해당 시간대의 1시간 최댓값입니다.',30,1092,740)}let link=document.createElement('a');link.download='골프랩_바람표.png';link.href=canvas.toDataURL();link.click();toast('바람표 이미지 저장')}
+function saveWindImage(){
+  const canvas=document.createElement('canvas'),w=db.wind,data=windRows(),basis=sheetBasis(data),forecast=previewActive();
+  canvas.width=900;canvas.height=1250;
+  const ctx=canvas.getContext('2d'),xs=[40,300,470,625,805];
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,900,1250);
+  ctx.fillStyle='#194b38';ctx.fillRect(0,0,900,150);
+  ctx.fillStyle='#fff';ctx.font='bold 32px sans-serif';ctx.fillText('골프랩 | 18홀 바람표',36,48);
+  ctx.font='23px sans-serif';ctx.fillText(windHeader(w),36,88,828);
+  ctx.font='20px sans-serif';ctx.fillText((forecast?windHeight:prefs.demo?'예시 데이터':'직접 입력')+' · '+basis.legend,36,126,828);
+  ctx.font='bold 23px sans-serif';ctx.fillStyle='#15231e';
+  ['코스','티샷','방향',forecast?'예상 풍속':'평균 풍속','최대 풍속'].forEach((v,i)=>{
+    ctx.textAlign=i?'center':'left';ctx.fillText(v,xs[i],192);
+  });
+  playingOrder(w).forEach((i,slot)=>{
+    const a=data[i],r=windReading(a),y=240+slot*52;
+    if(slot%2===0){ctx.fillStyle='#eef3ef';ctx.fillRect(15,y-34,870,52)}
+    ctx.fillStyle='#15231e';ctx.font='bold 24px sans-serif';ctx.textAlign='left';
+    ctx.fillText(holeName(w,i),xs[0],y,188);ctx.textAlign='center';
+    ctx.fillText(windSchedule(w,i),xs[1],y,155);ctx.fillText(r.speed,xs[3],y);ctx.fillText(r.gust,xs[4],y);
+    if(r.arrow==='—'){ctx.fillText('—',xs[2],y);return}
+    ctx.save();ctx.translate(xs[2],y-9);ctx.rotate(a.dir*Math.PI/180);
+    ctx.strokeStyle='#004BC4';ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,13);ctx.lineTo(0,-13);
+    ctx.moveTo(-11,-2);ctx.lineTo(0,-13);ctx.lineTo(11,-2);ctx.stroke();ctx.restore();
+  });
+  ctx.textAlign='left';ctx.font='20px sans-serif';
+  ctx.fillText('풍속 단위 m/s'+(forecast?' · 최대 풍속은 해당 시간대의 최대 돌풍입니다.':''),36,1178,828);
+  if(forecast){
+    ctx.font='17px sans-serif';ctx.fillText(windPreview.credit,36,1207,828);
+    ctx.fillText((windPreview.provider==='open-meteo'?'open-meteo.com · ':'')+'https://creativecommons.org/licenses/by/4.0/',36,1233,828);
+  }
+  const link=document.createElement('a');link.download='골프랩_바람표.png';link.href=canvas.toDataURL();link.click();toast('바람표 이미지 저장');
+}
 function setRoundTee(v){setDraft('teeSet',v);render()}function setRoundDifficulty(v){setDraft('difficulty',v);render()}
 function openModal(type){modal=type;render()}
 function closeModal(){modal='';render()}

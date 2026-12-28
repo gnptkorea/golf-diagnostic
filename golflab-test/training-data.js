@@ -30,6 +30,7 @@ const data = {
    "date": "2026-12-27"
   },
   "startLines": null,
+  "dose": null,
   "eliteSplit": null,
   "difficulty": null,
   "roundKind": {
@@ -275,13 +276,12 @@ const data = {
     "grow": true
    },
    "contentIds": [
-    "mg-beginner-17",
-    "c101-7-2"
+    "mg-beginner-17"
    ]
   },
   {
    "id": "long-timing",
-   "version": 1,
+   "version": 2,
    "area": "롱게임",
    "name": "드라이버 가볍고 정확하게",
    "purpose": "힘을 줄여도 정타가 나오는 타이밍을 찾습니다.",
@@ -291,8 +291,8 @@ const data = {
     "정한 방향을 말하고 칩니다."
    ],
    "condition": {
-    "일반": "80% 힘, 정한 방향",
-    "선수": "80% 힘, 정한 방향과 구질"
+    "일반": "50% 스윙, 정한 방향",
+    "선수": "풀스윙, 정한 방향과 구질"
    },
    "measure": {
     "metric": "정한 방향으로 출발한 샷",
@@ -317,7 +317,8 @@ const data = {
    "contentIds": [
     "mg-beginner-13",
     "mg-beginner-15",
-    "mg-beginner-16"
+    "mg-beginner-16",
+    "c101-7-2"
    ]
   },
   {
@@ -516,8 +517,9 @@ const data = {
     "grow": true
    },
    "contentIds": [
+    "mg-beginner-26",
     "mg-beginner-25",
-    "mg-beginner-26"
+    "c101-7-4"
    ]
   },
   {
@@ -556,9 +558,8 @@ const data = {
     "grow": true
    },
    "contentIds": [
-    "mg-beginner-25",
     "mg-beginner-27",
-    "c101-7-4"
+    "mg-beginner-25"
    ]
   },
   {
@@ -570,7 +571,7 @@ const data = {
    "steps": [
     "다시 시작하는 행동 하나를 정합니다. 예: 장갑을 다시 끼기.",
     "일부러 어려운 샷을 하나 칩니다.",
-    "정한 행동을 한 뒤 다음 샷을 칩니다."
+    "정한 행동을 한 뒤, 고칠 것 하나만 떠올리고 평소 루틴으로 칩니다."
    ],
    "condition": {
     "일반": "다음 샷 전에 정한 행동을 함",
@@ -597,8 +598,9 @@ const data = {
     "grow": true
    },
    "contentIds": [
-    "c101-2-3",
-    "c101-7-3"
+    "c101-7-3",
+    "c101-4-4",
+    "c101-2-3"
    ]
   },
   {
@@ -639,8 +641,7 @@ const data = {
    "contentIds": [
     "mg-beginner-02",
     "mg-beginner-03",
-    "mg-beginner-04",
-    "c101-8-3"
+    "mg-beginner-04"
    ]
   },
   {
@@ -696,7 +697,7 @@ const data = {
    "name": "호흡하고 바로 치기",
    "purpose": "공 앞에서 멈춰 있는 시간을 줄입니다.",
    "steps": [
-    "자세를 잡기 전 숨을 한 번 길게 내쉽니다.",
+    "자세를 잡기 전 평소보다 조금 깊게 들이마시고 내쉽니다.",
     "발을 가볍게 움직입니다.",
     "마지막 발이 닿으면 바로 칩니다."
    ],
@@ -843,8 +844,9 @@ const data = {
     "grow": false
    },
    "contentIds": [
-    "mg-beginner-30",
-    "c101-8-1"
+    "c101-8-1",
+    "c101-2-4",
+    "mg-beginner-30"
    ]
   }
  ],

@@ -245,10 +245,104 @@ h3{font-size:17px;font-weight:710}
 .reg-round{margin:16px 0}
 
 /* 영상과 교재 */
+#materials,#dose{margin-top:20px}
 #materials{display:grid;gap:12px}
+.material{padding:14px 16px;border:1px solid var(--line);border-radius:10px}
+#dose{padding:14px 16px;border-radius:10px;background:var(--green2)}
+#dose .small{margin-top:6px}
+.due-card{margin-top:16px}
 #materials small{font-size:14px;color:var(--muted)}
-#materials h3{margin:6px 0 8px;font-size:18px;line-height:1.4}
+#materials .material h3{margin:6px 0 8px;font-size:18px;line-height:1.4}
 #materials .btn{margin-top:12px}
 .material-link{display:flex;align-items:center;min-height:44px;margin-top:6px;font-size:16px;color:inherit;text-decoration:underline;text-underline-offset:4px}
 .video-box{aspect-ratio:9/16;max-width:340px;margin:12px auto 0;border-radius:10px;overflow:hidden;background:#000}
 .video-box iframe{display:block;width:100%;height:100%;border:0}
+
+/* 홀별 바람 */
+:root{--wind-color:#004bc4}
+[data-theme=dark]{--wind-color:#80d6ff}
+.wind-arrow svg,.sheet-arrow svg,.wind-picker .choice svg{
+  color:var(--wind-color);stroke-width:3.1;transform:rotate(var(--rot));display:block
+}
+.wind-picker .choice svg,.sheet-arrow svg{width:25px;height:25px;margin:auto}
+.wind-picker .choice.active{border:2px solid var(--wind-color)}
+.wind-arrow svg{width:94px;height:94px}
+.sheet-arrow{display:inline-grid;place-items:center;width:34px;height:34px;vertical-align:middle}
+.wind-card{padding:14px 10px}
+.sheet-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:0 6px 10px;font-size:14px;color:var(--muted)}
+.wind-sheet{table-layout:fixed;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.wind-sheet.table th,.wind-sheet.table td,.wind-sheet.table td:last-child{padding:4px 1px;text-align:center;white-space:normal;word-break:keep-all;line-height:1.25}
+.wind-sheet.table th{font-size:14px;padding-block:9px;background:var(--bg)}
+.wind-sheet th:first-child{width:25%}
+.wind-sheet th:nth-child(2){width:18%}
+.wind-sheet th:nth-child(3){width:15%}
+.wind-sheet.table td{font-size:16px}
+.wind-sheet.table td:nth-child(4),.wind-sheet.table td:nth-child(5){font-weight:750}
+.wind-sheet.table button{width:100%;font-size:16px;font-weight:650;overflow-wrap:anywhere;padding:4px 0;word-break:keep-all;letter-spacing:-.6px}
+.wind-sheet tr{cursor:pointer}
+.wind-sheet .selected{background:var(--green2);box-shadow:inset 3px 0 var(--green)}
+.wind-card .flex{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wind-card .flex .btn{padding-inline:4px}
+@media(max-width:400px){
+  .wind-card{padding-inline:5px}
+  .wind-sheet.table th{font-size:13px}
+  .wind-card .flex .btn{font-size:15px}
+}
+.card .small a[href*="open-meteo.com"],.card .small a[href*="creativecommons.org"]{color:var(--wind-color)}
+
+/* Tee view and round analysis */
+.tee-focus{display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:center;text-align:center;gap:4px;margin:10px 0 16px}
+.tee-focus>div{display:grid;justify-items:center;gap:4px}
+.tee-focus>div+div{border-left:1px solid var(--line)}
+.tee-focus strong{font-size:clamp(26px,8vw,36px);line-height:1.12;letter-spacing:-1px}
+.tee-focus .sheet-arrow,.tee-focus svg{width:60px;height:60px}
+.tee-focus b{font-size:16px;color:var(--wind-color)}
+.tee-card .sheet-meta{padding-inline:0}
+.tee-card .flex input{flex:1;min-width:0}
+.tee-card a,.wind-card a{color:var(--wind-color)}
+.unfold{border-top:1px solid var(--line)}
+.unfold summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;color:var(--green);font-size:16px;font-weight:680}
+.unfold summary::-webkit-details-marker{display:none}
+.unfold summary::after{content:'+';font-size:21px}
+.unfold[open]>summary::after{content:'−'}
+.unfold p{font-size:16px;margin-bottom:10px}
+.wind-jump{display:flex;align-items:center;width:100%;text-align:left;gap:10px;color:var(--ink);font-size:16px;padding:14px 16px;margin:14px 0;background:var(--paper);border-radius:12px;border:1px solid var(--line)}
+.wind-jump svg{color:var(--wind-color);width:26px;height:26px;flex:none}
+.wind-jump span{flex:1;text-align:right;color:var(--muted);overflow-wrap:anywhere}
+.hero .loss-name{font-size:16px}
+.hero .hero-bottom .btn{background:transparent;border:0;color:var(--lime);padding:0 4px}
+.task-card.solution{gap:10px;justify-content:flex-start}
+.solution .task-title{font-size:23px;line-height:1.35;font-weight:760}
+.performance{grid-template-columns:1.3fr 1fr;align-items:start}
+.rates-card{overflow:hidden;padding:0}
+.rates-card>.unfold{margin:0 16px}
+.score-band{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:16px;background:#153629;color:#fff}
+.score-band strong{display:block;font-size:26px;letter-spacing:-.8px;line-height:1.25}
+.score-band small{font-size:13px;color:#e4eee9;letter-spacing:-.3px}
+.score-band>div:last-child{text-align:right;color:var(--lime)}
+.score-band .spark{width:20%;height:36px;color:var(--lime)}
+.rate-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px;padding:16px}
+.rate{font-size:16px;font-weight:680;letter-spacing:-.55px;min-width:0}
+.rate small{font-size:13px;color:var(--muted);font-weight:520;letter-spacing:-.35px}
+.rate-value{display:flex;align-items:baseline;gap:6px;justify-content:space-between;flex-wrap:wrap;margin:6px 0}
+.rate-value strong{font-size:28px;font-weight:740;line-height:1.1;letter-spacing:-1px}
+.rate-track{height:8px;border-radius:2px;background:var(--line);overflow:hidden}
+.rate-track i,.putt-bars i{display:block;background:var(--green);height:100%}
+.unfold .rate{margin:12px 0 16px}
+.putt-bars{display:grid;grid-template-columns:repeat(9,1fr);gap:12px 2px;text-align:center;margin:12px 0}
+.putt-bars strong,.putt-bars small{display:block;font-size:14px;letter-spacing:-.4px}
+.putt-bars>div>div{height:52px;display:flex;align-items:end;background:var(--green2);width:60%;margin:4px auto}
+.putt-bars i{width:100%}
+@media(max-width:720px){
+ .two.performance{grid-template-columns:1fr}
+ .performance .rates-card{padding:0}
+ .task-card.solution{padding:15px;gap:7px}
+ .wind-sheet.table button{min-height:44px}
+}
+@media(max-width:400px){
+ .rate-grid{padding:14px 10px;gap:16px 10px}
+ .rate-value strong{font-size:25px}
+ .rate>div:first-child{min-height:44px}
+ .rate>div:first-child small{display:block}
+ .score-band{padding:12px 10px}
+}
