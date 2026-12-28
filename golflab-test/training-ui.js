@@ -2,7 +2,7 @@
 // 골프랩 훈련 화면 (GL-EDU). app.js의 공용 함수(card, btn, seg, db, commitDB 등)를 실행 시점에 사용합니다.
 const TrainingUI = (() => {
   const D = GolfLabTrainingData, T = GolfLabTraining;
-  let areaPick = "자동", drillPick = null, answer = null, success = null, pain = false, saved = null, form = null, yipsAnswers = Array(12).fill(null);
+  let areaPick = "자동", drillPick = null, answer = null, success = null, pain = false, saved = null, openVideo = null, form = null, yipsAnswers = Array(12).fill(null);
   const blank = () => ({ gender: "남자", tee: "화이트", rounds: [0, 1, 2].map(() => ({ score: "", difficulty: "보통" })) });
 
   // 저장된 값은 백업 파일에서 올 수 있어 쓸 때마다 확인합니다.
@@ -25,7 +25,7 @@ const TrainingUI = (() => {
     change(next);
     return commitDB(next);
   }
-  const reset = () => { success = null; saved = null; };
+  const reset = () => { success = null; saved = null; openVideo = null; };
 
   function taskInfo() {
     const r = current();
@@ -110,8 +110,23 @@ const TrainingUI = (() => {
     const goalBox = !ready ? "" : '<div class="goal-box"><small>오늘의 목표</small><div class="scorebig">' + g.target + '<span class="goal-unit"> / ' + g.tries + '번</span></div><p class="body">' + esc(r.drill.measure.metric) + " · " + esc(r.condition) + "</p>" + (h ? '<p class="body spaced">' + esc(g.text) + " (" + esc(g.next) + ")</p>" + btn("더 어려운 조건으로", "TrainingUI.goHarder('" + r.drill.id + "')", "full") : "") + "</div>";
     const entry = !ready ? '<p class="body spaced">실력을 등록하면 목표와 결과 기록이 나옵니다.</p>' : '<div class="field"><label for="train-success">성공한 횟수 (' + g.tries + '번 중)</label><div class="counter"><button aria-label="성공 횟수 줄이기" onclick="TrainingUI.setSuccess(' + Math.max(0, (success ?? 0) - 1) + "," + g.tries + ')">−</button><input id="train-success" type="number" inputmode="numeric" min="0" max="' + g.tries + '" value="' + (success ?? "") + '" placeholder="—" onchange="TrainingUI.setSuccess(this.value,' + g.tries + ')"><button aria-label="성공 횟수 늘리기" onclick="TrainingUI.setSuccess(' + (success === null ? 1 : success + 1) + "," + g.tries + ')">+</button></div></div>' + btn("결과 저장", "TrainingUI.saveResult()", "full");
     return top + (saved ? resultCard(saved) : "") + '<div class="two">' + card('<div class="between"><h2>' + esc(r.drill.name) + '</h2><span class="tag">' + esc(r.area) + '</span></div><p class="body spaced">' + esc(r.drill.purpose) + '</p><p class="small spaced">' + (r.level ? esc(r.level) + " 기준 · " : "") + esc(r.reasons.join(" ")) + "</p>" + (r.yips ? '<p class="body spaced"><strong>지난 자가점검 결과 먼저 연습할 것:</strong> ' + esc(r.yips.path) + "</p>" : "") + goalBox + '<h3 class="spaced">방법</h3><ol class="plain-list">' + r.steps.map(x => "<li>" + esc(x) + "</li>").join("") + "</ol>" + entry)
-      + card("<h2>훈련 구성</h2>" + controls() + r.plan.map(p => line(esc(p.name), "<strong>" + p.minutes + "분</strong>", esc(p.kind))).join("") + (r.notes || []).map(x => '<p class="small spaced">' + esc(x) + "</p>").join("") + '<p class="small spaced">' + esc(r.safety) + "</p>" + btn("오늘 통증이 있어요", "TrainingUI.setPain(true)", "full secondary") + (golfer() ? '<div class="spaced">' + btn("내 실력 다시 등록", "TrainingUI.openRegister()", "full secondary") + "</div>" : "")) + "</div>" + dueView() + historyView();
+      + card("<h2>훈련 구성</h2>" + controls() + r.plan.map(p => line(esc(p.name), "<strong>" + p.minutes + "분</strong>", esc(p.kind))).join("") + (r.notes || []).map(x => '<p class="small spaced">' + esc(x) + "</p>").join("") + '<p class="small spaced">' + esc(r.safety) + "</p>" + btn("오늘 통증이 있어요", "TrainingUI.setPain(true)", "full secondary") + (golfer() ? '<div class="spaced">' + btn("내 실력 다시 등록", "TrainingUI.openRegister()", "full secondary") + "</div>" : "")) + "</div>" + materialsView(r.drill.id) + dueView() + historyView();
   }
+
+  // 이 훈련의 영상과 교재 (training-content.js). 영상은 누를 때만 불러옵니다.
+  function materialsView(drillId) {
+    const C = globalThis.GolfLabContent;
+    if (!C) return "";
+    const list = C.materialsFor(drillId);
+    if (!list.length) return section("영상과 교재", card('<p class="body">' + esc(C.holds[drillId] || "연결한 자료가 없습니다. 위의 방법대로 연습하세요.") + "</p>"));
+    const item = x => {
+      if (x.type === "episode") return '<small>60초 골프 신경과학 ' + x.no + '편</small><h3>' + esc(x.title) + '</h3><p class="body">' + esc(x.tip) + "</p>" + (openVideo === x.id ? '<div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/' + x.youtube + '?playsinline=1&rel=0" title="' + esc(x.title) + '" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' + btn("영상 닫기", "TrainingUI.playVideo(null)", "full secondary") : btn("영상 보기", "TrainingUI.playVideo('" + x.id + "')", "full")) + '<a class="material-link" href="https://www.youtube.com/watch?v=' + x.youtube + '" target="_blank" rel="noopener">유튜브에서 열기</a>';
+      if (x.type === "class101") return '<small>클래스101 강의 ' + esc(x.lecture) + " · " + esc(x.about) + '부터</small><h3>' + esc(x.title) + '</h3><p class="body">' + esc(x.tip) + '</p><a class="material-link" href="' + esc(C.class101Url) + '" target="_blank" rel="noopener">클래스101 강의 페이지 열기 (수강권 필요)</a>';
+      return "<small>" + esc(x.book) + (x.lesson ? " " + x.lesson + "회차" : "") + " · " + esc(x.page) + '쪽</small><p class="body">' + esc(x.tip) + "</p>";
+    };
+    return section("영상과 교재", '<div id="materials">' + list.map(x => card(item(x))).join("") + "</div>");
+  }
+  function playVideo(id) { openVideo = id; render(); }
   function dueView() {
     const list = due();
     return list.length ? section("다시 잴 훈련", card(list.map(x => line(esc(D.drills.find(d => d.id === x.drillId).name), btn("다시 재기", "TrainingUI.retest('" + x.drillId + "')", "smallbtn secondary"), "지난 결과 " + Number(x.success) + "/" + Number(x.tries) + "번")).join(""))) : "";
@@ -147,5 +162,5 @@ const TrainingUI = (() => {
     return section("다음 목표", '<div class="metric-grid goal-grid">' + T.analysisGoals(db.rounds, golfer()?.level ?? null, golfer()).map(x => '<div class="metric"><small>' + x.name + (x.name === "3퍼트" ? " (줄이기)" : "") + "</small><strong>" + show(x.goal, x.unit) + '</strong><div class="tiny">' + (x.average === null ? "기록 없음" : "내 평균 " + show(x.average, x.unit)) + (x.source === "level" ? " · 해외 골퍼 평균" : "") + "</div></div>").join("") + '</div><p class="small spaced">파온과 3퍼트는 라운드당 개수입니다. 목표는 분석 기간과 관계없이 최근 5라운드로 정하며, 3라운드부터 내 평균에 맞춰 올립니다.</p>', level() ? '<span class="tag">' + esc(level()) + "</span>" : "");
   }
   function modeChanged() { areaPick = "자동"; drillPick = null; answer = null; pain = false; form = null; yipsAnswers = Array(12).fill(null); reset(); }
-  return { taskInfo, registerCard, registerForm, openRegister, setGender, setTee, setScore, setDifficulty, addRound, saveRegister, chooseLevel, start, setArea, setAnswer, setPain, retest, setSuccess, saveResult, goHarder, todayView, setYips, saveYips, startYips, yipsView, goalsView, modeChanged, tees: () => Object.keys(D.registration.tees[golfer()?.gender ?? "남자"]), defaultTee: () => golfer()?.tee ?? "화이트" };
+  return { taskInfo, registerCard, registerForm, openRegister, setGender, setTee, setScore, setDifficulty, addRound, saveRegister, chooseLevel, start, setArea, setAnswer, setPain, retest, setSuccess, saveResult, goHarder, todayView, playVideo, setYips, saveYips, startYips, yipsView, goalsView, modeChanged, tees: () => Object.keys(D.registration.tees[golfer()?.gender ?? "남자"]), defaultTee: () => golfer()?.tee ?? "화이트" };
 })();

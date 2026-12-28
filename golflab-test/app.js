@@ -263,9 +263,11 @@ function forecastRows(plan,{hourly,bearings,hourlyMax=false}){
     const gust=hourlyMax?(Number.isFinite(peak)&&peak>=0?peak:null):blend(hourly.wind_gusts_10m);
     const from=blend(hourly.wind_direction_10m,true);
     if(speed===null)return null;
-    if(!angle(bearings[i])||from===null)return {area:true,from,speed,gust};
-    return {speed,gust:gust??0,dir:speed===0?0:(from+540-bearings[i])%360,
-      measured:true,directed:true,gustSet:gust!==null};
+    // 시간대가 달라 돌풍이 평균보다 낮게 나오면 틀린 값처럼 보이므로 비워 둔다.
+    const shownGust=gust!==null&&gust<speed?null:gust;
+    if(!angle(bearings[i])||from===null)return {area:true,from,speed,gust:shownGust};
+    return {speed,gust:shownGust??0,dir:speed===0?0:(from+540-bearings[i])%360,
+      measured:true,directed:true,gustSet:shownGust!==null};
   });
 }
 function previewKey(w){return JSON.stringify([storageMode(),sheetKey(w),w.duration])}
@@ -418,7 +420,8 @@ function applyWindPlan(raw){
 function windNoteKey(w,i){return sheetKey(w)+'-'+(i+1)}
 function windReading(w){
   if(!w)return {ready:false,c:null,label:'예보 자료 부족',arrow:'—',speed:'—',gust:'—'};
-  if(w.area)return {ready:true,c:null,label:w.speed===0?'무풍':bearingLabel(w.from),arrow:'',
+  if(w.area)return {ready:true,c:null,label:w.speed===0?'무풍':bearingLabel(w.from),
+    arrow:w.speed>0&&Number.isFinite(w.from)?windArrows[Math.round((w.from+180)/45)%8]:'—',
     speed:fmt(w.speed),gust:fmt(w.gust)};
   const measured=w.measured??(w.speed>0);
   const directed=w.directed??(w.speed>0);
@@ -479,12 +482,13 @@ function wind(){
     +(windState?'':'<p class="small">'+source+'</p>')+switchView;
   const area=w?.area;
   const direction=area?'<p class="body">골프장 기준 · '+r.label+(Number.isFinite(w.from)&&w.speed>0?' ('+Math.round(w.from)%360+'°)':'')+'</p>'
+    +(Number.isFinite(w.from)&&w.speed>0?'<div class="wind-arrow" role="img" aria-label="'+r.label+', 위가 북쪽" style="--rot:'+(w.from+180)%360+'deg"><span class="green">북</span>'+icon('arrow')+'<span class="tee">남</span></div>':'')
     :previewActive()&&!w?'<p class="small">이 시각의 예보가 없습니다.</p>'
     :'<div class="wind-arrow" style="--rot:'+(w?.dir??0)+'deg"><span class="green">그린</span>'+(c&&w.speed?icon('arrow'):'—')+'<span class="tee">티박스</span></div>';
   const result=card('<div class="between"><h2>'+esc(holeName(d,i))+'</h2><span class="tag">'+(area?'지역 예보':r.label)+'</span></div>'
     +'<p class="body">예상 중간 시각 · '+windSchedule(d,i)+'</p>'+direction
     +'<div class="metric-grid" style="grid-template-columns:1fr 1fr"><div class="metric"><small>'+(previewActive()?'예상 풍속':'평균 풍속')+' (m/s)</small><strong>'+r.speed+'</strong></div><div class="metric"><small>'+(previewActive()?'최대 돌풍':'최대 풍속')+' (m/s)</small><strong>'+r.gust+'</strong></div></div>'
-    +(area?'<p class="small">풍향은 바람이 불어오는 방향입니다. 홀 방향 자료가 없어 맞바람과 뒷바람은 구분하지 않습니다.</p>':previewActive()&&!w?'':
+    +(area?'<p class="small">화살표는 바람이 불어가는 쪽이고, 위가 북쪽입니다. 홀 방향 자료가 없어 맞바람과 뒷바람은 구분하지 않습니다.</p>':previewActive()&&!w?'':
       line(c&&Math.abs(c.along)>1e-6?(c.along<0?'맞바람 성분':'뒷바람 성분'):'앞뒤 성분',part(c?.along))
       +line('옆바람 성분',part(c?.cross))
       +line('150m 샷 거리 변화',c&&d.factor!=null?fmt(c.along*d.factor)+' m':'—','직접 설정한 거리 계수 기준 추정'))+credit);
@@ -500,11 +504,11 @@ function wind(){
     return '<tr onclick="setWindHole('+j+')" style="cursor:pointer;'+(i===j?'background:var(--green2)':'')+'"><td><button aria-label="'+(j+1)+'번 홀 선택">'+(j+1)+'</button></td><td>'+windSchedule(d,j)+'<br><small>'+esc(holeName(d,j))+'</small></td><td>'+row.arrow+' '+row.label+'</td><td>'+row.speed+'</td><td>'+row.gust+'</td></tr>';
   });
   if(windState)return top+header+(windState==='loading'?'':btn(prefs.demo?'예시 입력 보기':'직접 입력 보기','useManualWind()','secondary full spaced'));
-  return top+header+'<div class="'+(previewActive()?'spaced':'two spaced')+'">'+result+controls+'</div>'+section('18홀 바람표',card('<div class="table-wrap"><table class="table"><tr><th>홀</th><th>예상</th><th>방향</th><th>'+(previewActive()?'풍속':'평균')+'</th><th>'+(previewActive()?'돌풍':'최대')+'</th></tr>'+rows.join('')+'</table></div><p class="small spaced">풍속 단위 m/s</p><div class="flex spaced">'+btn('시트 문구 복사','copyWind()','secondary')+btn('시트 이미지 저장','saveWindImage()')+'</div>'));
+  return top+header+'<div class="'+(previewActive()?'spaced':'two spaced')+'">'+result+controls+'</div>'+section('18홀 바람표',card('<div class="table-wrap"><table class="table"><tr><th>홀</th><th>예상</th><th>방향</th><th>'+(previewActive()?'풍속':'평균')+'</th><th>'+(previewActive()?'돌풍':'최대')+'</th></tr>'+rows.join('')+'</table></div><p class="small spaced">풍속 단위 m/s'+(rowsData.some(x=>x?.area)?' · 화살표는 바람이 불어가는 쪽, 위가 북쪽':rowsData.some(x=>x)?' · 화살표는 위가 그린 쪽':'')+'</p><div class="flex spaced">'+btn('시트 문구 복사','copyWind()','secondary')+btn('시트 이미지 저장','saveWindImage()')+'</div>'));
 }
 function windText(){
   const w=db.wind;
-  return [windHeader(w),previewActive()?'예보 · '+windPreview.credit+(windPreview.rows.some(x=>x?.area)?' · 골프장 기준 풍향':'')+(windPreview.provider==='open-meteo'?' · https://open-meteo.com/ · https://creativecommons.org/licenses/by/4.0/':''):prefs.demo?'예시 바람표':'직접 입력 바람표',previewActive()?'홀 | 코스 | 예상 중간 시각 | 바람 | 풍속(m/s) | 직전 1시간 최대 돌풍(m/s, 해당 구간 종료 시점 기준)':'홀 | 코스 | 예상 중간 시각 | 바람 | 평균(m/s) | 최대(m/s)',
+  return [windHeader(w),previewActive()?'예보 · '+windPreview.credit+(windPreview.rows.some(x=>x?.area)?' · 골프장 기준 풍향(화살표 위가 북쪽)':'')+(windPreview.provider==='open-meteo'?' · https://open-meteo.com/ · https://creativecommons.org/licenses/by/4.0/':''):prefs.demo?'예시 바람표':'직접 입력 바람표',previewActive()?'홀 | 코스 | 예상 중간 시각 | 바람 | 풍속(m/s) | 직전 1시간 최대 돌풍(m/s, 해당 구간 종료 시점 기준)':'홀 | 코스 | 예상 중간 시각 | 바람 | 평균(m/s) | 최대(m/s)',
     ...playingOrder(w).map(i=>{const r=windReading(windRows()[i]);return [i+1,windCourse(w,i),windSchedule(w,i),r.arrow+' '+r.label,r.speed,r.gust].join(' | ')})].join('\n');
 }
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('복사했습니다.')}catch{const e=document.createElement('textarea');e.value=t;document.body.append(e);e.select();document.execCommand('copy');e.remove();toast('복사했습니다.')}}
@@ -516,7 +520,7 @@ if(!s.n){
   return;
 }
 copyText('골프랩 경기력 리포트'+(prefs.demo?' (예시)':'')+'\n최근 '+s.n+'라운드 평균 '+fmt(s.score)+'타\n'+s.metrics.map(([n,a,b])=>n+' '+pct(a,b)).join('\n')+'\n추천 훈련: '+taskInfo().name)}
-function saveWindImage(){let canvas=document.createElement('canvas');canvas.width=800;canvas.height=1120;let ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,800,1120);ctx.fillStyle='#194b38';ctx.fillRect(0,0,800,108);ctx.fillStyle='#fff';ctx.font='bold 32px sans-serif';ctx.fillText(previewActive()&&windPreview.rows.some(x=>x?.area)?'골프랩 | 18홀 예상 시각별 골프장 바람':'골프랩 | 18홀 바람표',32,47);ctx.font='21px sans-serif';ctx.fillText(windHeader(db.wind)+(previewActive()?' · 예보 · '+windPreview.credit:prefs.demo?' · 예시':' · 직접 입력'),32,83,736);ctx.font='bold 24px sans-serif';ctx.fillStyle='#15231e';['홀','예상 중간','방향',previewActive()?'풍속(m/s)':'평균(m/s)',previewActive()?'돌풍(m/s)':'최대(m/s)'].forEach((v,i)=>ctx.fillText(v,[30,105,295,495,645][i],147));ctx.font='23px sans-serif';playingOrder(db.wind).forEach((i,slot)=>{const a=windRows()[i];let y=185+slot*48;if(slot%2===0){ctx.fillStyle='#eef3ef';ctx.fillRect(15,y-29,770,47)}ctx.fillStyle='#15231e';const r=windReading(a);[String(i+1),windSchedule(db.wind,i),r.arrow+' '+r.label,r.speed,r.gust].forEach((v,j)=>ctx.fillText(v,[30,105,295,495,645][j],y))});if(previewActive()&&windPreview.provider==='open-meteo'){ctx.font='16px sans-serif';ctx.fillText('open-meteo.com · 시간별 예보 보간 · https://creativecommons.org/licenses/by/4.0/',30,1065,740);ctx.fillText('골프장 기준 풍향 · 돌풍은 해당 시간대의 1시간 최댓값입니다.',30,1092,740)}let link=document.createElement('a');link.download='골프랩_바람표.png';link.href=canvas.toDataURL();link.click();toast('바람표 이미지 저장')}
+function saveWindImage(){let canvas=document.createElement('canvas');canvas.width=800;canvas.height=1120;let ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,800,1120);ctx.fillStyle='#194b38';ctx.fillRect(0,0,800,108);ctx.fillStyle='#fff';ctx.font='bold 32px sans-serif';ctx.fillText(previewActive()&&windPreview.rows.some(x=>x?.area)?'골프랩 | 18홀 예상 시각별 골프장 바람':'골프랩 | 18홀 바람표',32,47);ctx.font='21px sans-serif';ctx.fillText(windHeader(db.wind)+(previewActive()?' · 예보 · '+windPreview.credit:prefs.demo?' · 예시':' · 직접 입력'),32,83,736);ctx.font='bold 24px sans-serif';ctx.fillStyle='#15231e';['홀','예상 중간','방향',previewActive()?'풍속(m/s)':'평균(m/s)',previewActive()?'돌풍(m/s)':'최대(m/s)'].forEach((v,i)=>ctx.fillText(v,[30,105,295,495,645][i],147));ctx.font='23px sans-serif';playingOrder(db.wind).forEach((i,slot)=>{const a=windRows()[i];let y=185+slot*48;if(slot%2===0){ctx.fillStyle='#eef3ef';ctx.fillRect(15,y-29,770,47)}ctx.fillStyle='#15231e';const r=windReading(a);[String(i+1),windSchedule(db.wind,i),r.arrow+' '+r.label,r.speed,r.gust].forEach((v,j)=>ctx.fillText(v,[30,105,295,495,645][j],y))});if(previewActive()&&windPreview.provider==='open-meteo'){ctx.font='16px sans-serif';ctx.fillText('open-meteo.com · 시간별 예보 보간 · https://creativecommons.org/licenses/by/4.0/',30,1065,740);ctx.fillText((windPreview.rows.some(x=>x?.area)?'화살표는 바람이 불어가는 쪽, 위가 북쪽':'화살표는 위가 그린 쪽')+' · 돌풍은 해당 시간대의 1시간 최댓값입니다.',30,1092,740)}let link=document.createElement('a');link.download='골프랩_바람표.png';link.href=canvas.toDataURL();link.click();toast('바람표 이미지 저장')}
 function setRoundTee(v){setDraft('teeSet',v);render()}function setRoundDifficulty(v){setDraft('difficulty',v);render()}
 function openModal(type){modal=type;render()}
 function closeModal(){modal='';render()}
