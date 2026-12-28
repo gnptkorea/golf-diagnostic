@@ -138,7 +138,7 @@
       let failed=false;
       try{await ready()}catch{failed=true}
       c=find(course);
-      if(!c){try{await lookup(course);c=find(course)}catch{if(failed)throw Error('LIST')}}
+      if(!c&&failed){try{await lookup(course)}catch{throw Error('LIST')}c=find(course)}
     }
     if(!c)throw Error('LOCATION');
     const [h,m]=time.split(':').map(Number);

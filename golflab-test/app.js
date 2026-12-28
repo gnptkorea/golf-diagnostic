@@ -359,7 +359,7 @@ function windSetup(){
   const d=windDefaults(),live=!!globalThis.GolfLabWindSource?.ready;
   const entry=(label,key,type,value,attrs='')=>'<div class="field"><label for="wind-'+key+'">'+label+'</label><input id="wind-'+key+'" name="'+key+'" type="'+type+'" value="'+esc(value??'')+'" '+(['front','back'].includes(key)?'':'required ')+attrs+'></div>';
   return '<form class="wind-setup" onsubmit="event.preventDefault();applyWindPlan(Object.fromEntries(new FormData(this)))">'
-    +entry('골프장','course','text',d.course,'autocomplete="off" placeholder="이름 일부를 입력하세요. 예: 리베라"'+(live?' oninput="suggestCourses()"':''))+'<div id="course-list" class="stack"></div>'
+    +entry('골프장','course','text',live&&d.course==='예시 골프장'?'':d.course,'autocomplete="off" placeholder="이름 일부를 입력하세요. 예: 리베라"'+(live?' oninput="suggestCourses()"':''))+'<div id="course-list" class="stack"></div>'
     +entry('라운드 날짜','date','date',d.date)
     +entry('출발 시간 (티오프)','time','time',d.time)
     +'<div class="field"><label for="start-wind">시작 지점</label><select id="start-wind" name="startHole">'
