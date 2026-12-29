@@ -136,10 +136,11 @@
       .filter(Boolean).map(n=>courseKey(String(n).replace(/\s*(?:제|홀)?\s*#?\d+\s*(번|홀|hole|h)?\s*(홀)?$/i,''))).filter(Boolean);
     return {ref,angle:(Math.atan2(y,x)/r+360)%360,keys};
   }
-  // 군산CC: 지도에서 코스명이 빠진 홀의 추정 방위각. © OpenStreetMap contributors, ODbL.
-  // 전주 ways 1202524552, 1202539686, 1202539680, 1202524546 / 익산 1202670096, 1202555401.
-  // 티→그린 양 끝점을 사용. 번호·파·전장이 일치하지 않거나 중복된 홀은 제외한다.
-  const gunsanMap=new Map([['전주',{1:145.3,2:178.8,4:292,9:357.5}],['익산',{8:178,9:6.4}]]);
+  // 군산CC 전주·익산: OpenStreetMap에 코스명이 없어 홀 번호를 직접 대조한 추정 방위각. © OpenStreetMap contributors, ODbL.
+  // 티→그린 양 끝점 기준이며 근거와 대조표는 docs/gunsan-directions.md 에 있습니다. 두 코스가 재설계되면 다시 확인해야 합니다.
+  const gunsanMap=new Map([
+    ['전주',{1:145.3,2:178.8,3:9.3,4:292,5:191.7,6:16.4,7:213.1,8:43.4,9:357.5}],
+    ['익산',{1:180.6,2:219.9,3:28.4,4:344.3,5:213,6:29.8,7:55.8,8:178,9:6.4}]]);
   function parseHoles(json,plan={}){
     const holes=(json?.elements||[]).map(holeData).filter(Boolean);
     const duplicate=holes.some((h,i)=>holes.findIndex(q=>q.ref===h.ref)!==i);
