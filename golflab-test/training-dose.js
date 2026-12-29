@@ -37,7 +37,47 @@ function doseFor(drillId, audience) {
   return { ...v, unit: x.unit, skip: x.skip, total: v.reps * v.sets, rules: v.sets > 1 ? rules : rules.slice(1), draft: !approved(),
     text: v.reps + x.unit + (v.sets > 1 ? " × " + v.sets + "세트" : "") };
 }
-const api = { version: "2026-12-28.1", doses, holds, rules, doseFor };
+// 한 번에 걸리는 시간(초). 준비와 공 줍기를 넣은 유실장 가정이며 현장에서 재지 않았습니다.
+const SECONDS = { full: 40, short: 30, putt: 25, process: 45 };
+const ROUND_BALLS = 20; // 90분 '실전' 30분 동안 치는 공 수(가정)
+const WEEK_SWINGS = 200; // Gosheger 외(2003): 일주일 200구 넘게 친 골퍼에게 부상이 더 많았습니다. 원인을 증명한 수치는 아닙니다.
+const swingOf = id => ["full", "process"].includes(doses[id]?.load) && !id.startsWith("course-");
+// 고른 시간에 들어가는 만큼만 세트를 넣습니다. 결과 재기까지 넣을 수 없으면 연습만 합니다.
+function sessionFor(drillId, audience, minutes) {
+  const v = doseFor(drillId, audience), data = root.GolfLabTrainingData;
+  if (!v || v.hold || !data) return null;
+  if (drillId.startsWith("course-")) return { separate: true };
+  const drill = data.drills.find(d => d.id === drillId), x = doses[drillId], sec = SECONDS[x.load];
+  const tries = audience === "선수" ? drill.measure.elite.tries : drill.measure.tries;
+  const practice = n => Math.ceil(n * v.reps * sec / 60 + (n - 1) * v.rest), test = Math.ceil(tries * sec / 60), warm = minutes >= 30 ? 5 : 0;
+  const fit = room => { let n = v.sets; while (n > 0 && practice(n) > room) n--; return n; };
+  let sets = fit(minutes - warm - test), measured = sets > 0;
+  if (!measured) sets = fit(minutes - warm);
+  const plan = [];
+  if (warm) plan.push({ name: "몸풀기", minutes: warm, kind: "준비" });
+  plan.push({ name: drill.name, minutes: practice(sets), kind: "핵심" });
+  if (measured) plan.push({ name: "결과 재기", minutes: test, kind: "측정" });
+  let left = minutes - plan.reduce((n, p) => n + p.minutes, 0), swings = swingOf(drillId) ? v.reps * sets + (measured ? tries : 0) : 0;
+  if (minutes >= 90) { plan.push({ name: "실제 라운드처럼 클럽과 목표를 바꿔 가며 " + ROUND_BALLS + "구 치기", minutes: 30, kind: "실전" }); left -= 30; swings += ROUND_BALLS; }
+  if (minutes >= 60 && left >= 10) {
+    // 스윙이 많은 과제에는 같은 부담을 더하지 않고 퍼팅을 붙입니다.
+    const extra = swingOf(drillId) ? data.drills.find(d => d.id === "putt-distance") : data.drills.find(d => d.area === drill.area && d.id !== drillId), n = Math.min(20, left);
+    plan.push({ name: extra.name, minutes: n, kind: "보조" }); left -= n;
+  }
+  if (left > 0) plan.push({ name: "쉬는 시간과 정리", minutes: left, kind: "정리" });
+  return { plan, sets, fullSets: v.sets, measured, tries, swings, warm: warm > 0, text: v.reps + x.unit + " × " + sets + "세트" + (measured ? ", 결과 재기 " + tries + x.unit : "") };
+}
+// 최근 기록으로 스윙이 몰리는지 봅니다. 저장한 계획 기준이라 실제로 친 수와 다를 수 있습니다.
+function loadNotes(drillId, session, history, today) {
+  if (!swingOf(drillId) || !session?.swings) return [];
+  const from = new Date(Date.parse(today) - 6 * 86400000).toISOString().slice(0, 10), out = [];
+  const list = history.filter(h => h && swingOf(h.drillId) || Number.isInteger(h?.swings)).filter(h => h.date >= from && h.date <= today);
+  if (doses[drillId].load === "full" && list.some(h => h.date === today && doses[h.drillId]?.load === "full")) out.push("오늘 풀스윙 훈련을 이미 했습니다. 더 연습하려면 퍼팅을 고르세요.");
+  const used = list.reduce((n, h) => n + (Number.isInteger(h.swings) ? h.swings : Number(h.tries) || 0), 0);
+  if (used + session.swings > WEEK_SWINGS) out.push("최근 7일 훈련 기록이 약 " + used + "구입니다. 오늘 훈련을 더하면 " + WEEK_SWINGS + "구를 넘습니다. 퍼팅으로 바꾸거나 코치와 양을 정하세요.");
+  return out;
+}
+const api = { version: "2026-12-28.1", doses, holds, rules, SECONDS, WEEK_SWINGS, doseFor, sessionFor, loadNotes };
 root.GolfLabDose = api;
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

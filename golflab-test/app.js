@@ -290,6 +290,15 @@ function checkRows(base,result){
     return {time:t,from,others,gap,result:gap===null?'—':speed!==null&&speed<2?'약풍':gap<=22.5?'같음':gap<=45?'비슷':'다름'};
   });
 }
+// 홀마다 티박스에서 그린을 본 방향이 다르므로, 화살표는 홀 기준으로 바꿔 보여 주고 판정은 같은 시각의 풍향 차이로 한다.
+function holeChecks(app,others){
+  const has=r=>r&&Number.isFinite(r.speed),angle=r=>!has(r)?null:r.directed?r.dir:Number.isFinite(r.from)?r.from:null;
+  return app.map((mine,i)=>{
+    const list=[mine,...others.map(o=>o[i])],a=angle(mine);
+    const gaps=a===null?[]:list.slice(1).filter(r=>angle(r)!==null&&!!r.directed===!!mine.directed).map(r=>Math.abs((angle(r)-a+540)%360-180)),gap=gaps.length?Math.max(...gaps):null;
+    return {dirs:list.map(r=>has(r)&&r.directed?r.dir:null),result:gap===null?'—':mine.speed<2?'약풍':gap<=22.5?'같음':gap<=45?'비슷':'다름'};
+  });
+}
 async function checkWind(){
   if(!previewActive()||windCheck?.state==='loading')return;
   const {course,date,time,duration}=db.wind,key=windPreview.key,base=windPreview.data.hourly;
@@ -297,7 +306,7 @@ async function checkWind(){
   try{
     const r=await globalThis.GolfLabWindSource.compare({course,date,time,duration},windPreview.provider);
     if(windCheck!==mine)return;
-    windCheck=r.sources.length?{key,state:'done',names:r.sources.map(s=>s.name),rows:checkRows(base,r)}:{key,state:'error'};
+    windCheck=r.sources.length?{key,state:'done',names:r.sources.map(s=>s.name),rows:checkRows(base,r),holes:holeChecks(windPreview.rows,r.sources.map(s=>withDirections(db.wind,{...windPreview.data,hourly:s.hourly})))}:{key,state:'error'};
   }catch{if(windCheck===mine)windCheck={key,state:'error'}}
   if(page==='wind')render();
 }
@@ -305,17 +314,22 @@ function windCheckView(){
   const api=globalThis.GolfLabWindSource;
   if(!previewActive()||!api?.compare)return '';
   const c=windCheck?.key===windPreview.key?windCheck:null,p=api.place(db.wind.course);
-  const dir=v=>v===null?'—':compassText(v),rows=c?.rows||[],known=rows.filter(r=>r.gap!==null),judged=known.filter(r=>r.result!=='약풍');
-  const count=x=>known.filter(r=>r.result===x).length;
-  const summary=!known.length?'같은 시각의 비교 예보가 없습니다.':(judged.length?'비교한 '+judged.length+'시간 중 같음 '+count('같음')+', 비슷 '+count('비슷')+', 다름 '+count('다름')+'.':'')+(count('약풍')?' 바람이 약해 판정하지 않은 시간 '+count('약풍')+'.':'');
+  const dir=v=>v===null?'—':compassText(v),rows=c?.rows||[];
+  const order=playingOrder(db.wind),holes=c?.holes||[],count=x=>holes.filter(h=>h.result===x).length,judgedHoles=holes.filter(h=>h.result!=='약풍'&&h.result!=='—').length;
+  const summary=!holes.some(h=>h.result!=='—')?'같은 시각의 비교 예보가 없습니다.':(judgedHoles?'비교한 '+judgedHoles+'개 홀 중 같음 '+count('같음')+', 비슷 '+count('비슷')+', 다름 '+count('다름')+'.':'')+(count('약풍')?' 바람이 약해 판정하지 않은 홀 '+count('약풍')+'개.':'');
+  const cell=v=>v===null?'—':arrowCell({dir:v},{label:windDirection(v),arrow:'↑'}),names=c?.names||[];
+  const table=(label,first,body)=>'<table class="table wind-check" aria-label="'+label+'"><thead><tr><th>'+first+'</th><th>앱</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'<th>결과</th></tr></thead><tbody>'+body+'</tbody></table>';
   const body=!c?btn('다른 예보와 풍향 비교','checkWind()','full secondary spaced')
     :c.state==='loading'?'<p role="status" class="spaced">다른 예보를 받는 중입니다.</p>'
     :c.state==='error'?'<p role="alert" class="spaced">다른 예보를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.</p>'+btn('다시 비교','checkWind()','full secondary spaced')
-    :'<p class="body spaced"><strong>'+summary.trim()+'</strong></p><table class="table wind-check" aria-label="시간별 풍향 비교"><thead><tr><th>시각</th><th>앱</th>'+c.names.map(n=>'<th>'+n+'</th>').join('')+'<th>결과</th></tr></thead><tbody>'
-      +rows.map(r=>'<tr><td>'+r.time.slice(11,13)+'시</td><td>'+dir(r.from)+'</td>'+r.others.map(v=>'<td>'+dir(v)+'</td>').join('')+'<td><b>'+r.result+'</b></td></tr>').join('')
-      +'</tbody></table><p class="small">화살표는 위가 북쪽이고 바람이 불어가는 쪽입니다. 차이가 22.5도 이하면 같음, 45도 이하면 비슷입니다. 초속 2m 미만은 약풍으로 두고 판정하지 않습니다. 유럽: ECMWF(Open-Meteo 제공), 노르웨이: MET Norway · CC BY 4.0</p>';
+    :'<p class="body spaced"><strong>'+summary.trim()+'</strong></p>'
+      +table('홀별 풍향 비교','코스',order.map(j=>'<tr><td>'+esc(holeName(db.wind,j))+'</td>'+holes[j].dirs.map(v=>'<td>'+cell(v)+'</td>').join('')+'<td><b>'+holes[j].result+'</b></td></tr>').join(''))
+      +'<p class="small">화살표는 티박스에서 그린을 본 기준입니다. ↓ 맞바람, ↑ 뒷바람. 화살표가 —인 홀은 그린 방향을 몰라 풍향만 비교했습니다. 차이가 22.5도 이하면 같음, 45도 이하면 비슷입니다. 초속 2m 미만은 판정하지 않습니다.</p>'
+      +fold('윈디와 비교할 시간별 풍향',table('시간별 풍향 비교','시각',rows.map(r=>'<tr><td>'+r.time.slice(11,13)+'시</td><td>'+dir(r.from)+'</td>'+r.others.map(v=>'<td>'+dir(v)+'</td>').join('')+'<td><b>'+r.result+'</b></td></tr>').join(''))
+      +'<p class="small">이 표의 화살표만 지도처럼 위가 북쪽입니다.</p>')
+      +'<p class="small">유럽: ECMWF(Open-Meteo 제공), 노르웨이: MET Norway · CC BY 4.0</p>';
   return '<div class="spaced">'+card('<h2>풍향 중복 점검</h2>'+body
-    +(p?'<a class="material-link" href="https://www.windy.com/'+p.lat.toFixed(3)+'/'+p.lon.toFixed(3)+'?'+p.lat.toFixed(3)+','+p.lon.toFixed(3)+',11" target="_blank" rel="noopener noreferrer">윈디에서 이 골프장 열기</a><p class="small">윈디에서 날짜와 시각을 맞춘 뒤 풍향을 비교하세요. 윈디 값은 앱에 가져오지 않습니다.</p>':''),'wind-check-card')+'</div>';
+    +(p?'<a class="material-link" href="https://www.windy.com/'+p.lat.toFixed(3)+'/'+p.lon.toFixed(3)+'?'+p.lat.toFixed(3)+','+p.lon.toFixed(3)+',11" target="_blank" rel="noopener noreferrer">윈디에서 이 골프장 열기</a><p class="small">윈디에서 날짜와 시각을 맞춘 뒤, 위의 시간별 풍향과 비교하세요. 윈디 값은 앱에 가져오지 않습니다.</p>':''),'wind-check-card')+'</div>';
 }
 function hasWindSource(){
   return typeof globalThis.GolfLabWindSource?.forecast==='function';
