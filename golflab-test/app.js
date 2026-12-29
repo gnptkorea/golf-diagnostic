@@ -122,11 +122,13 @@ function finishRound(){
   if(!canFinish()){toast('빠진 홀을 먼저 기록해 주세요.');return}
   const candidate=withCurrentHole();
   if(!candidate)return;
+  const pendingTraining=TrainingUI.pendingId();
   candidate.rounds.push(candidate.draft);
   candidate.draft=emptyRound();
   candidate.hole=0;
   candidate.form=makeHole(0);
   if(!commitDB(candidate))return;
+  TrainingUI.roundAdded(pendingTraining);
   navigate('analysis','요약');
   toast('라운드를 저장했습니다.');
 }
@@ -176,7 +178,8 @@ function solutionCard(t,home=false){
     +'<div class="task-title">'+esc(check?t.tasks[0]:t.name)+'</div>'
     +(!home&&period!=='최근 5회'?'<small>훈련 추천은 최근 5라운드 기준입니다.</small>':'')
     +(rest?'<p>'+esc(t.tasks[0])+'</p>':check?'':fold('추천 이유','<p>'+esc(t.reason)+'</p>'))
-    +btn(check?'답하고 훈련 받기':rest?'안내 보기': '맞춤 훈련 시작',"navigate('training','오늘의 훈련')",'full task-action'),'task-card solution');
+    +(!home&&!rest&&db.rounds.length>0&&db.rounds.length<GolfLabTraining.RULES.minGoalRounds?'<small>아직 '+db.rounds.length+'라운드 기록입니다. 반복되는 패턴인지 더 확인해 보세요.</small>':'')
+    +btn(check?'답하고 훈련 받기':rest?'안내 보기': '맞춤 훈련 시작',"navigate('training','오늘의 훈련')",'full task-action')+(!home?TrainingUI.alternatives():''),'task-card solution');
 }
 function home(){
   const registered=registeredScores(),s=stats(GolfLabTraining.recentRounds(db.rounds)),d=db.draft,done=d.holes.filter(Boolean).length,days=(d.date||today).split('-'),top=s.losses[0];
@@ -186,7 +189,7 @@ function home(){
     +'<div class="hero-summary"><div><div class="hero-value">'+(s.n?fmt(top.v):'—')+'<span>타</span></div><div class="loss-name">'+(s.n?(top.v?esc(top.n)+' · 추정':'초과타 없음'):'라운드 완료 후 분석')+'</div></div>'
     +'<div class="hero-score"><span>'+(s.n||!registered.length?'평균 스코어':'등록 평균')+'</span><strong>'+fmt(s.n?s.score:avg(registered))+'</strong>'+spark(s.n?s.scores:registered)+'</div></div>'
     +'<div class="hero-bottom"><small>'+esc(prefs.mode)+'</small>'+btn('전체 분석',"navigate('analysis','요약')",'text-link')+'</div></div>'
-    +solutionCard(taskInfo(),true)+'</div>'+TrainingUI.dueCard()
+    +solutionCard(taskInfo(),true)+'</div>'+TrainingUI.dueLink()
     +'<button class="wind-jump" onclick="navigate(\'wind\')">'+icon('wind')+'<strong>홀별 바람</strong><span>'+esc([d.course,d.time].filter(Boolean).join(' · ')||'티샷 예보 보기')+'</span> ›</button>'
 +'<div class="two home-lower">'+section('라운드 준비',card('<div class="calendar"><div class="date-box"><small>'+esc(days[1])+'월</small><strong>'+esc(days[2])+'</strong></div><div class="grow"><h3>'+esc(d.course||'라운드 설정')+'</h3><p class="small">'+esc(d.event||d.kind)+' · '+esc(d.time||'티오프 미설정')+'</p></div><button class="text-link" onclick="openModal(\'round\')">설정</button></div>'))+section('오늘의 마음 상태',card('<p class="small">1점(낮음)부터 5점(높음)까지 기록하세요.</p>'+rating('집중',d.mental.focus,'focus','setMental')+rating('긴장 조절',d.mental.tension,'tension','setMental')+rating('자신감',d.mental.confidence,'confidence','setMental')))+'</div>'
 +section('내 골프 관리','<div class="quick-grid">'+[['mental','샷할 때 내 느낌','내 감각 느끼기','training','샷할 때 내 느낌'],['target','실력 테스트','영역별 성공률','training','실력 테스트'],['chart','실수 패턴','반복되는 실수 확인','analysis','실수 패턴'],['clipboard','멘탈·루틴','상태와 스코어 비교','analysis','멘탈·루틴']].map(a=>'<button class="quick" onclick="navigate(\''+a[3]+'\',\''+a[4]+'\')"><span class="quick-icon">'+icon(a[0])+'</span><div><strong>'+a[1]+'</strong><small>'+a[2]+'</small></div></button>').join('')+'</div>')
@@ -274,7 +277,46 @@ function windComponents(w){const r=w.dir*Math.PI/180;return {along:w.speed*Math.
 const windArrows=['↑','↗','→','↘','↓','↙','←','↖'];
 // An approved source resolves the course order and supplies hourly KST data.
 // Forecasts are read-only overlays. Never persist them as player observations.
-let windPreview=null, windRequest=0, windState='', windAuto=null;
+let windPreview=null, windRequest=0, windState='', windAuto=null, windCheck=null;
+// 풍향 중복 점검. 풍속은 예보마다 달라 비교하지 않는다. 약한 바람은 방향이 자주 바뀌어 판정하지 않는다.
+const compassNames=['북','북북동','북동','동북동','동','동남동','남동','남남동','남','남남서','남서','서남서','서','서북서','북서','북북서'];
+const compassText=from=>windArrows[Math.round((from+180)/45)%8]+' '+compassNames[Math.round(from/22.5)%16]+'풍';
+function checkRows(base,result){
+  const at=(hourly,t,k)=>{const v=hourly[k]?.[hourly.time.indexOf(t)];return Number.isFinite(v)?v:null};
+  return result.times.map(t=>{
+    const from=at(base,t,'wind_direction_10m'),speed=at(base,t,'wind_speed_10m');
+    const others=result.sources.map(s=>at(s.hourly,t,'wind_direction_10m'));
+    const gaps=from===null?[]:others.filter(v=>v!==null).map(v=>Math.abs((v-from+540)%360-180)),gap=gaps.length?Math.max(...gaps):null;
+    return {time:t,from,others,gap,result:gap===null?'—':speed!==null&&speed<2?'약풍':gap<=22.5?'같음':gap<=45?'비슷':'다름'};
+  });
+}
+async function checkWind(){
+  if(!previewActive()||windCheck?.state==='loading')return;
+  const {course,date,time,duration}=db.wind,key=windPreview.key,base=windPreview.data.hourly;
+  const mine=windCheck={key,state:'loading'};render();
+  try{
+    const r=await globalThis.GolfLabWindSource.compare({course,date,time,duration},windPreview.provider);
+    if(windCheck!==mine)return;
+    windCheck=r.sources.length?{key,state:'done',names:r.sources.map(s=>s.name),rows:checkRows(base,r)}:{key,state:'error'};
+  }catch{if(windCheck===mine)windCheck={key,state:'error'}}
+  if(page==='wind')render();
+}
+function windCheckView(){
+  const api=globalThis.GolfLabWindSource;
+  if(!previewActive()||!api?.compare)return '';
+  const c=windCheck?.key===windPreview.key?windCheck:null,p=api.place(db.wind.course);
+  const dir=v=>v===null?'—':compassText(v),rows=c?.rows||[],known=rows.filter(r=>r.gap!==null),judged=known.filter(r=>r.result!=='약풍');
+  const count=x=>known.filter(r=>r.result===x).length;
+  const summary=!known.length?'같은 시각의 비교 예보가 없습니다.':(judged.length?'비교한 '+judged.length+'시간 중 같음 '+count('같음')+', 비슷 '+count('비슷')+', 다름 '+count('다름')+'.':'')+(count('약풍')?' 바람이 약해 판정하지 않은 시간 '+count('약풍')+'.':'');
+  const body=!c?btn('다른 예보와 풍향 비교','checkWind()','full secondary spaced')
+    :c.state==='loading'?'<p role="status" class="spaced">다른 예보를 받는 중입니다.</p>'
+    :c.state==='error'?'<p role="alert" class="spaced">다른 예보를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.</p>'+btn('다시 비교','checkWind()','full secondary spaced')
+    :'<p class="body spaced"><strong>'+summary.trim()+'</strong></p><table class="table wind-check" aria-label="시간별 풍향 비교"><thead><tr><th>시각</th><th>앱</th>'+c.names.map(n=>'<th>'+n+'</th>').join('')+'<th>결과</th></tr></thead><tbody>'
+      +rows.map(r=>'<tr><td>'+r.time.slice(11,13)+'시</td><td>'+dir(r.from)+'</td>'+r.others.map(v=>'<td>'+dir(v)+'</td>').join('')+'<td><b>'+r.result+'</b></td></tr>').join('')
+      +'</tbody></table><p class="small">화살표는 위가 북쪽이고 바람이 불어가는 쪽입니다. 차이가 22.5도 이하면 같음, 45도 이하면 비슷입니다. 초속 2m 미만은 약풍으로 두고 판정하지 않습니다. 유럽: ECMWF(Open-Meteo 제공), 노르웨이: MET Norway · CC BY 4.0</p>';
+  return '<div class="spaced">'+card('<h2>풍향 중복 점검</h2>'+body
+    +(p?'<a class="material-link" href="https://www.windy.com/'+p.lat.toFixed(3)+'/'+p.lon.toFixed(3)+'?'+p.lat.toFixed(3)+','+p.lon.toFixed(3)+',11" target="_blank" rel="noopener noreferrer">윈디에서 이 골프장 열기</a><p class="small">윈디에서 날짜와 시각을 맞춘 뒤 풍향을 비교하세요. 윈디 값은 앱에 가져오지 않습니다.</p>':''),'wind-check-card')+'</div>';
+}
 function hasWindSource(){
   return typeof globalThis.GolfLabWindSource?.forecast==='function';
 }
@@ -343,6 +385,10 @@ function withDirections(plan,data){
     return Number.isFinite(local)&&local>=0&&local<360?local:v;
   });
   return forecastRows(plan,{...data,bearings});
+}
+function applyBearingInput(){
+  const field=$('#bearing');
+  if(field?.reportValidity())setGreenBearing(field.value);
 }
 function setGreenBearing(v){
   if(!previewActive())return;
@@ -502,7 +548,15 @@ function setWindHole(i){
   const next=GolfLabStorage.clone(db);next.wind.hole=i;
   if(commitDB(next)){render();window.scrollTo({top:0,behavior:'instant'})}
 }
-function saveWindNote(v){const d=db.wind;db.notes[windNoteKey(d,d.hole)]=v;save()}
+function saveWindNote(v){
+  const d=db.wind, next=GolfLabStorage.clone(db);
+  next.notes[windNoteKey(d,d.hole)]=v;
+  if(commitDB(next)){
+    const copy=$('#copy-notes');
+    if(copy)copy.hidden=!hasWindNotes(d);
+  }
+}
+function hasWindNotes(d){return playingOrder(d).some(j=>String(db.notes[windNoteKey(d,j)]||'').trim())}
 function setWindFactor(v){if(v!==''&&(!Number.isFinite(Number(v))||Number(v)<0)){toast('거리 보정 계수를 확인해 주세요.');return}db.wind.factor=v===''?null:Number(v);save()}
 function setWindField(k,v){
   const w=db.wind.data[db.wind.hole],n=Number(v);
@@ -560,11 +614,16 @@ function wind(){
   const header='<p class="body">'+esc(d.date)+' · '+esc(d.front)+' → '+esc(d.back)+'</p>'
     +(windState?'':'<p class="small">'+source+'</p>')+(forecast?'':switchView);
   const custom=forecast?read(directionKey(d,i),null):null;
+  const missingHoles=forecast?playingOrder(d).filter(j=>{
+    const x=rowsData[j];
+    return x?.area&&x.speed>0&&Number.isFinite(x.from);
+  }):[];
+  const nextMissing=missingHoles.find(j=>orderIndex(d,j)>orderIndex(d,i))??missingHoles.find(j=>j!==i);
   const calibration=forecast&&w&&w.speed>0&&(Number.isFinite(w.from)||c)
     ?fold(custom!=null?'직접 설정한 그린 방향 · '+esc(custom)+'°':'그린 방향 설정',
       '<p class="small">야디지북의 티박스 → 그린 방위각을 입력하면 이 기기에 저장됩니다.</p>'
-      +'<div class="flex spaced"><input type="number" id="bearing" inputmode="decimal" aria-label="그린 방위각" placeholder="0~359°" min="0" max="359.99" value="'+esc(custom??'')+'">'
-      +btn('적용',"setGreenBearing(document.getElementById('bearing').value)",'secondary')+'</div>'
+      +'<div class="flex spaced"><input type="number" id="bearing" required step="any" inputmode="decimal" aria-label="그린 방위각" placeholder="0~359°" min="0" max="359.99" value="'+esc(custom??'')+'">'
+      +btn('적용',"applyBearingInput()",'secondary')+'</div>'
       +(custom!=null?btn('설정 지우기',"setGreenBearing('')",'secondary full spaced'):'') ):'';
   const note='<textarea rows="2" aria-label="홀 공략 메모" onchange="saveWindNote(this.value)">'+esc(db.notes[windNoteKey(d,i)]||'')+'</textarea>';
   const result=card('<div class="between"><h2>'+esc(holeName(d,i))+'</h2><strong>티샷 · '+windSchedule(d,i)+'</strong></div>'
@@ -593,25 +652,29 @@ function wind(){
       +'<td>'+row.speed+'</td><td>'+row.gust+'</td></tr>';
   });
   if(windState)return top+header+(windState==='loading'?'':btn(prefs.demo?'예시 입력 보기':'직접 입력 보기','useManualWind()','secondary full spaced'));
-  const missing=forecast?rowsData.filter(x=>x?.area&&x.speed>0&&Number.isFinite(x.from)).length:0;
+  const missing=missingHoles.length;
   const sheet='<div class="sheet-meta"><b>18홀 바람표</b><span>'+(missing?'방향 미확인 '+missing+'개 · ':'')+'m/s</span></div>'
+    +(nextMissing!=null?btn('방향 미확인 · '+esc(holeName(d,nextMissing))+' 보기','setWindHole('+nextMissing+')','secondary full missing-hole'):'')
     +'<table class="table wind-sheet" aria-label="18홀 바람표, 풍속 단위 m/s"><thead><tr><th>코스</th><th>티샷</th><th>방향</th><th>'+(forecast?'예상':'평균')+' 풍속</th><th>최대 풍속</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>'
     +(forecast?'<p class="small spaced">최대 풍속은 티샷 시간대의 최대 돌풍 예보입니다. 두 번째 홀부터 시각은 추정치입니다. —는 무풍 또는 자료 부족입니다.</p>':'')
-    +'<div class="flex spaced">'+btn('시트 문구 복사','copyWind()','secondary')+btn('시트 이미지 저장','saveWindImage()')+'</div>';
-  return top+header+'<div class="spaced">'+result+controls+'</div><div class="spaced">'+card(sheet+credit,'wind-card')+'</div>'+(forecast?'<div class="spaced">'+switchView+'</div>':'');
+    +'<div class="flex spaced">'+btn('시트 문구 복사','copyWind()','secondary')+btn('시트 이미지 저장','saveWindImage()')+'</div>'
+    +'<div id="copy-notes"'+(hasWindNotes(d)?'':' hidden')+'>'+btn('공략 메모 포함 복사','copyWind(true)','secondary full spaced')+'</div>';
+  return top+header+'<div class="spaced">'+result+controls+'</div><div class="spaced">'+card(sheet+credit,'wind-card')+'</div>'+windCheckView()+(forecast?'<div class="spaced">'+switchView+'</div>':'');
 }
-function windText(){
+function windText(includeNotes=false){
   const w=db.wind,data=windRows(),forecast=previewActive();
   const source=forecast?windHeight+' · '+windPreview.credit+(windPreview.provider==='open-meteo'?' · https://open-meteo.com/ · https://creativecommons.org/licenses/by/4.0/':''):prefs.demo?'예시 바람표':'직접 입력 바람표';
   const key='티박스에서 그린을 바라본 방향'+(forecast?' · 최대 풍속은 시간대별 최대 돌풍':'');
-  return [windHeader(w),source+' · '+key,'번호 | 코스 | 티샷 | 방향 | '+(forecast?'예상':'평균')+' 풍속(m/s) | 최대 풍속(m/s)',
+  return [windHeader(w),source+' · '+key,'번호 | 코스 | 티샷 | 방향 | '+(forecast?'예상':'평균')+' 풍속(m/s) | 최대 풍속(m/s)'+(includeNotes?' | 공략 메모':''),
     ...playingOrder(w).map(i=>{
       const r=windReading(data[i]),arrow=r.arrow;
-      return [i+1,holeName(w,i),windSchedule(w,i),arrow,r.speed,r.gust].join(' | ');
+      const row=[i+1,holeName(w,i),windSchedule(w,i),arrow,r.speed,r.gust];
+      if(includeNotes)row.push(String(db.notes[windNoteKey(w,i)]||'').replace(/[\r\n|]+/g,' ').trim());
+      return row.join(' | ');
     })].join('\n');
 }
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('복사했습니다.')}catch{const e=document.createElement('textarea');e.value=t;document.body.append(e);e.select();document.execCommand('copy');e.remove();toast('복사했습니다.')}}
-function copyWind(){copyText(windText())}function copyReport(){let s=stats(chosenRounds());
+function copyWind(includeNotes=false){copyText(windText(includeNotes))}function copyReport(){let s=stats(chosenRounds());
 if(!s.n){
   const scores=registeredScores();
   if(!scores.length){toast('분석할 스코어가 없습니다.');return}
@@ -659,7 +722,7 @@ function setRoundDate(v){setDraft('date',v)}function setRoundCourse(v){setDraft(
 function setRoundFront(v){setDraft('front',v.trim())}function setRoundBack(v){setDraft('back',v.trim())}
 const plans=[['무료','0원','기본 라운드 기록'],['대회권','5,900원','대회 준비와 상세 분석'],['선수 월 구독','9,900원','월간 이용'],['선수 시즌권','79,000원','시즌 이용'],['코치 월 구독','49,000원','코치용 서비스']];
 function selectPlan(x){db.plan=x;if(save()){render();toast('관심 요금제로 저장했습니다. 실제 결제는 진행되지 않습니다.')}else{render()}}
-function modalContent(){if(!modal)return '';let t='',h='';if(modal==='round'){t='라운드 설정';h=field('골프장',input('text',db.draft.course,'setRoundCourse','placeholder="골프장 이름"'))+field('대회명 또는 메모',input('text',db.draft.event,'setRoundEvent','placeholder="선택 입력"'))+field('날짜',input('date',db.draft.date,'setRoundDate'))+field('티오프 시간',input('time',db.draft.time,'setRoundTime'))+startPicker(db.draft,true)+field('전반 코스',input('text',courseName(db.draft.front)||'','setRoundFront','placeholder="선택 입력"'))+field('후반 코스',input('text',courseName(db.draft.back)||'','setRoundBack','placeholder="선택 입력"'))+field('구분',seg(['연습','대회'],db.draft.kind,'setRoundKind'))+field('사용한 티',seg(TrainingUI.tees(),db.draft.teeSet||TrainingUI.defaultTee(),'setRoundTee'))+field('골프장 난이도',seg(['쉬움','보통','어려움'],db.draft.difficulty||'보통','setRoundDifficulty'))+btn('완료','closeModal()','full')}else if(modal==='golfer'){t='내 실력 등록';h=TrainingUI.registerForm()}else if(modal==='wind'){t='바람 설정';h=windSetup()}else if(modal==='backup'){t='기록 백업 및 복원';h=backupPanel()}else if(modal==='subscription'){t='구독';h='<p class="small">요금제 안내 · 프로토타입에서는 결제되지 않습니다.</p>'+plans.map(([n,p,d])=>'<div class="plan"><div class="grow"><h3>'+n+'</h3><small>'+d+'</small></div><span class="price">'+p+'</span>'+btn(db.plan===n?'선택됨':'선택',"selectPlan('"+n+"')",'smallbtn secondary')+'</div>').join('')+'<div class="spaced"><h3>해지 및 환불 안내</h3><p class="small spaced">실서비스 결제 시스템과 약관이 확정된 후 실제 신청, 해지 및 환불 절차를 연결합니다.</p>'+btn('닫기','closeModal()','full secondary')+'</div>'}else{t='내 골프랩';h=field('사용 모드',seg(['일반 골퍼','선수'],prefs.mode,'setMode'))+field('데이터 모드',seg(['예시 데이터','내 기록'],prefs.demo?'예시 데이터':'내 기록','chooseDemo'))+field('화면 모드',seg(['밝게','어둡게'],prefs.theme==='light'?'밝게':'어둡게','chooseTheme'))+card('<h3>구독 요금제</h3><div class="between spaced"><span>'+esc(db.plan)+'</span>'+btn('구독 보기','openModal(\'subscription\')','secondary smallbtn')+'</div>')+'<div class="spaced">'+btn('리포트 복사 및 공유','copyReport()','full secondary')+'</div><div class="spaced">'+btn('기록 백업 및 복원',"openModal('backup')",'full secondary')+'</div><p class="small spaced">이 프로토타입의 기록은 현재 브라우저에만 저장됩니다. 계정·코치/학부모 권한과 클라우드 동기화는 추후 연결합니다.</p>'}return '<div class="modal-back" onclick="if(event.target===this)closeModal()"><section class="modal" role="dialog" aria-modal="true" aria-label="'+t+'"><div class="between"><h2>'+t+'</h2><button class="icon-btn" aria-label="닫기" onclick="closeModal()">'+icon('x')+'</button></div>'+h+'</section></div>'}
+function modalContent(){if(!modal)return '';let t='',h='';if(modal==='round'){t='라운드 설정';h=field('골프장',input('text',db.draft.course,'setRoundCourse','placeholder="골프장 이름"'))+field('대회명 또는 메모',input('text',db.draft.event,'setRoundEvent','placeholder="선택 입력"'))+field('날짜',input('date',db.draft.date,'setRoundDate'))+field('티오프 시간',input('time',db.draft.time,'setRoundTime'))+startPicker(db.draft,true)+field('전반 코스',input('text',courseName(db.draft.front)||'','setRoundFront','placeholder="선택 입력"'))+field('후반 코스',input('text',courseName(db.draft.back)||'','setRoundBack','placeholder="선택 입력"'))+field('구분',seg(['연습','대회'],db.draft.kind,'setRoundKind'))+field('사용한 티',seg(TrainingUI.tees(),db.draft.teeSet||TrainingUI.defaultTee(),'setRoundTee'))+field('골프장 난이도',seg(['쉬움','보통','어려움'],db.draft.difficulty||'보통','setRoundDifficulty'))+btn('완료','closeModal()','full')}else if(modal==='golfer'){t='내 실력 등록';h=TrainingUI.registerForm()}else if(modal==='wind'){t='바람 설정';h=windSetup()}else if(modal==='backup'){t='기록 백업 및 복원';h=backupPanel()}else if(modal==='subscription'){t='구독';h='<p class="small">검토 중인 요금제입니다. 선택해도 결제되거나 자료 이용 범위가 달라지지 않습니다.</p>'+plans.map(([n,p,d])=>'<div class="plan"><div class="grow"><h3>'+n+'</h3><small>'+d+'</small></div><span class="price">'+p+'</span>'+btn(db.plan===n?'선택됨':'선택',"selectPlan('"+n+"')",'smallbtn secondary')+'</div>').join('')+'<div class="spaced"><h3>해지 및 환불 안내</h3><p class="small spaced">실서비스 결제 시스템과 약관이 확정된 후 실제 신청, 해지 및 환불 절차를 연결합니다.</p>'+btn('닫기','closeModal()','full secondary')+'</div>'}else{t='내 골프랩';h=field('사용 모드',seg(['일반 골퍼','선수'],prefs.mode,'setMode'))+field('데이터 모드',seg(['예시 데이터','내 기록'],prefs.demo?'예시 데이터':'내 기록','chooseDemo'))+field('화면 모드',seg(['밝게','어둡게'],prefs.theme==='light'?'밝게':'어둡게','chooseTheme'))+card('<h3>구독 요금제</h3><div class="between spaced"><span>'+esc(db.plan)+'</span>'+btn('구독 보기','openModal(\'subscription\')','secondary smallbtn')+'</div>')+'<div class="spaced">'+btn('리포트 복사 및 공유','copyReport()','full secondary')+'</div><div class="spaced">'+btn('기록 백업 및 복원',"openModal('backup')",'full secondary')+'</div><p class="small spaced">이 프로토타입의 기록은 현재 브라우저에만 저장됩니다. 계정·코치/학부모 권한과 클라우드 동기화는 추후 연결합니다.</p>'}return '<div class="modal-back" onclick="if(event.target===this)closeModal()"><section class="modal" role="dialog" aria-modal="true" aria-label="'+t+'"><div class="between"><h2>'+t+'</h2><button class="icon-btn" aria-label="닫기" onclick="closeModal()">'+icon('x')+'</button></div>'+h+'</section></div>'}
 function setMode(v){prefs.mode=v;save();render()}function chooseDemo(v){if(prefs.demo!==(v==='예시 데이터'))toggleDemo()}function chooseTheme(v){prefs.theme=v==='밝게'?'light':'dark';save();render()}function toggleTheme(){chooseTheme(prefs.theme==='light'?'어둡게':'밝게')}
 function render(){document.documentElement.dataset.theme=prefs.theme;let tabs=[['today','home','오늘'],['analysis','chart','분석'],['record','flag','기록'],['training','target','훈련'],['wind','wind','바람']];let contents={today:home,analysis,record,training,wind};$('#app').innerHTML='<header class="header"><div class="wrap headin"><button class="brand" onclick="navigate(\'today\')"><span class="brand-mark" aria-hidden="true"><span class="mark-line"></span><span class="mark-ball"></span></span><span class="brand-word">골프랩</span></button><div class="head-actions"><button class="mode-pill" onclick="changeMode()">'+esc(prefs.mode)+'</button><button class="icon-btn" aria-label="화면 모드 전환" onclick="toggleTheme()">'+icon(prefs.theme==='dark'?'sun':'moon')+'</button><button class="icon-btn" aria-label="내 골프랩 및 구독" onclick="openModal(\'profile\')">'+icon('user')+'</button></div></div></header><main class="wrap page page-'+page+'">'+(prefs.demo?'<div class="notice"><span class="demo-label">예시 데이터</span><button onclick="toggleDemo()">내 기록 시작</button></div>':'')+'<div id="storage-notice">'+storageBanner()+'</div>'+contents[page]()+'</main><nav class="nav" aria-label="하단 메뉴"><div class="nav-inner">'+tabs.map(([k,i,t])=>'<button class="'+(page===k?'active':'')+'" aria-current="'+(page===k?'page':'false')+'" onclick="navigate(\''+k+'\')">'+icon(i)+'<span>'+t+'</span></button>').join('')+'</div></nav>'+modalContent()}
 render();

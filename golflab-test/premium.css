@@ -245,14 +245,9 @@ h3{font-size:17px;font-weight:710}
 .reg-round{margin:16px 0}
 
 /* 영상과 교재 */
-#materials,#dose{margin-top:20px}
 #materials{display:grid;gap:12px}
-.material{padding:14px 16px;border:1px solid var(--line);border-radius:10px}
-#dose{padding:14px 16px;border-radius:10px;background:var(--green2)}
-#dose .small{margin-top:6px}
-.due-card{margin-top:16px}
 #materials small{font-size:14px;color:var(--muted)}
-#materials .material h3{margin:6px 0 8px;font-size:18px;line-height:1.4}
+#materials h3{margin:6px 0 8px;font-size:18px;line-height:1.4}
 #materials .btn{margin-top:12px}
 .material-link{display:flex;align-items:center;min-height:44px;margin-top:6px;font-size:16px;color:inherit;text-decoration:underline;text-underline-offset:4px}
 .video-box{aspect-ratio:9/16;max-width:340px;margin:12px auto 0;border-radius:10px;overflow:hidden;background:#000}
@@ -270,6 +265,8 @@ h3{font-size:17px;font-weight:710}
 .sheet-arrow{display:inline-grid;place-items:center;width:34px;height:34px;vertical-align:middle}
 .wind-card{padding:14px 10px}
 .sheet-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:0 6px 10px;font-size:14px;color:var(--muted)}
+.wind-check{margin-top:12px;font-variant-numeric:tabular-nums}
+.wind-check.table th,.wind-check.table td,.wind-check.table td:last-child{padding:8px 2px;text-align:center;white-space:normal;word-break:keep-all;font-size:14px;line-height:1.3}
 .wind-sheet{table-layout:fixed;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
 .wind-sheet.table th,.wind-sheet.table td,.wind-sheet.table td:last-child{padding:4px 1px;text-align:center;white-space:normal;word-break:keep-all;line-height:1.25}
 .wind-sheet.table th{font-size:14px;padding-block:9px;background:var(--bg)}
@@ -346,3 +343,18 @@ h3{font-size:17px;font-weight:710}
  .rate>div:first-child small{display:block}
  .score-band{padding:12px 10px}
 }
+
+/* 연습 방법 아래에 먼저 볼 자료만 노출 */
+#materials{background:var(--bg);border-left:3px solid var(--green);padding:14px 14px 6px;margin:16px 0;gap:8px;min-width:0;overflow-wrap:anywhere}
+#materials>div:first-child{padding-bottom:8px}
+#materials .body,.solution .task-title{word-break:keep-all;overflow-wrap:anywhere}
+#materials .body{margin:5px 0;font-size:16px}
+#materials .video-box{max-width:min(100%,280px);max-height:60vh}
+#video-toggle{scroll-margin-top:80px}
+.extra-material{padding:12px 0}
+.extra-material+.extra-material{border-top:1px solid var(--line)}
+.extra-material .btn,.recheck .btn{margin-top:8px;white-space:normal}
+.recheck{margin-top:14px}
+.missing-hole{margin-bottom:10px;min-height:44px}
+#dose{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--green2)}
+#dose .small{margin-top:6px}

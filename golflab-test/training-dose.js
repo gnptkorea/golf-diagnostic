@@ -24,13 +24,17 @@ const doses = {
 const holds = { "yips-4r": "4R은 근거 자료와 연습량을 정하지 못해 보류했습니다." };
 // 연습량을 바꾸는 규칙. 목표를 올리는 규칙은 training-engine.js 에 있고 여기서 바꾸지 않습니다.
 const rules = ["목표를 두 번 이어서 못 채우면 다음에는 한 세트를 줄입니다.", "아프면 바로 멈추고, 그날은 다시 하지 않습니다.", "4주 뒤 최근 라운드 기록을 처음과 비교합니다."];
-const approved = () => { const a = root.GolfLabTrainingData && root.GolfLabTrainingData.approval; return !!(a && a.dose); };
+const approved = () => {
+  const a = root.GolfLabTrainingData?.approval?.dose;
+  return typeof a?.by === "string" && a.by.trim().length > 0 && a.version === api.version;
+};
 function doseFor(drillId, audience) {
+  if (!Object.hasOwn(doses, drillId) || !["일반","선수"].includes(audience)) return null;
   const x = doses[drillId], preview = root.GOLFLAB_PREVIEW === true;
   if (!approved() && !preview) return null;
   if (!x) return holds[drillId] ? { hold: holds[drillId], draft: !approved() } : null;
-  const v = x[audience] || x.일반;
-  return { ...v, unit: x.unit, skip: x.skip, total: v.reps * v.sets, rules, draft: !approved(),
+  const v = x[audience];
+  return { ...v, unit: x.unit, skip: x.skip, total: v.reps * v.sets, rules: v.sets > 1 ? rules : rules.slice(1), draft: !approved(),
     text: v.reps + x.unit + (v.sets > 1 ? " × " + v.sets + "세트" : "") };
 }
 const api = { version: "2026-12-28.1", doses, holds, rules, doseFor };

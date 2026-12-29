@@ -94,9 +94,9 @@
   }
   const supports=course=>!courses||!!find(course);
 
-  async function openMeteo(c,date,end,model="forecast"){
+  async function openMeteo(c,date,end,model="forecast",models){
     const params=new URLSearchParams({latitude:c.lat,longitude:c.lon,hourly:'wind_speed_10m,wind_direction_10m,wind_gusts_10m',
-      wind_speed_unit:'ms',timezone:'Asia/Seoul',start_date:date,end_date:end});
+      wind_speed_unit:'ms',timezone:'Asia/Seoul',start_date:date,end_date:end,...(models?{models}:{})});
     const {hourly,hourly_units:units,utc_offset_seconds:offset}=JSON.parse(await get('https://api.open-meteo.com/v1/'+model+'?'+params));
     if(offset!==32400||units?.wind_speed_10m!=='m/s'||units.wind_direction_10m!=='°'||!Array.isArray(hourly?.time)||
       !hourly.time.some(t=>typeof t==='string'&&t.startsWith(date+'T'))||!Array.isArray(hourly.wind_speed_10m)||!hourly.wind_speed_10m.some(Number.isFinite))throw Error('FORMAT');
@@ -224,5 +224,23 @@
     if(bearings.some(Number.isFinite))data.credit+=' · 홀 방향 추정 © OpenStreetMap';
     return data;
   }
-  root.GolfLabWindSource={forecast,supports,ready,search,lookup,find,parseCourses,parseHoles};
+  // 풍향 중복 점검: 앱이 쓴 예보와 다른 예보를 같은 시각에 받는다. 값을 섞거나 앱 예보를 바꾸지 않는다.
+  // 유럽 예보(ECMWF)는 윈디가 기본으로 보여 주는 모델과 같은 기관의 예보다. 해상도가 달라 값은 다를 수 있다.
+  async function compare(plan,used){
+    const c=find(plan.course);
+    if(!c)throw Error('LOCATION');
+    const [h,m]=plan.time.split(':').map(Number),endHour=Math.floor((60*h+m+plan.duration*17/18)/60)+1;
+    const at=n=>new Date(Date.parse(plan.date+'T00:00:00Z')+n*3600000).toISOString().slice(0,16);
+    const end=at(endHour).slice(0,10),key=['check',c.lat,c.lon,plan.date,end].join();
+    let list=cache.get(key);
+    if(!list){
+      const jobs=[['ecmwf','유럽',openMeteo(c,plan.date,end,'forecast','ecmwf_ifs025')],['met-norway','노르웨이',metNorway(c,plan.date)]];
+      const got=await Promise.allSettled(jobs.map(x=>x[2]));
+      list=jobs.flatMap(([id,name],i)=>got[i].status==='fulfilled'?[{id,name,hourly:got[i].value.hourly}]:[]);
+      if(list.length===jobs.length)cache.set(key,list);
+    }
+    return {times:Array.from({length:endHour-h+1},(_,i)=>at(h+i)),sources:list.filter(x=>x.id!==used)};
+  }
+  const place=course=>{const c=find(course);return c?{lat:c.lat,lon:c.lon}:null};
+  root.GolfLabWindSource={forecast,compare,place,supports,ready,search,lookup,find,parseCourses,parseHoles};
 })(globalThis);
