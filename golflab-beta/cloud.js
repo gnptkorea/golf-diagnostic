@@ -133,7 +133,7 @@ async function open(u){
   else if(!await sync()){ // 처음 쓰는 기기에서는 서버 기록을 확인하기 전에 빈 기록으로 시작하지 않는다
     user=null;loginView("서버에서 기록을 가져오지 못했습니다. 연결을 확인하고 다시 로그인해 주세요.");return;
   }
-  const s=document.createElement("script");s.src="app.js?v=01021520";document.body.appendChild(s);
+  const s=document.createElement("script");s.src="app.js?v=01021530";document.body.appendChild(s);
 }
 async function start(){
   const last=get(LAST);
@@ -189,6 +189,9 @@ function attach(a){
   });
   sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&user){ended=true;setState("error")}});
 }
-root.GolfLabCloud={key,changed,panel,notice,attach,sync,consent,password,logout,relogin:()=>{localStorage.removeItem(LAST);location.reload()}};
+// 골프장 홀별 파 함께 쓰기. 서버에 아직 없으면 조용히 넘어간다.
+const coursePars=async course=>{const {data,error}=await sb.rpc("golflab_course_pars",{p_course:course});return error?[]:data};
+const sharePar=(course,nine,par)=>{sb.rpc("golflab_share_par",{p_course:course,p_nine:nine,p_par:par}).then(()=>{},()=>{})};
+root.GolfLabCloud={coursePars,sharePar,key,changed,panel,notice,attach,sync,consent,password,logout,relogin:()=>{localStorage.removeItem(LAST);location.reload()}};
 start();
 })(globalThis);

@@ -103,13 +103,22 @@ function setMental(k,n){db.draft.mental[k]=n;save();render()}
 // Course names are in playing order, while holes are indexed by scorecard number.
 function roundLayout10(d){
   const list=globalThis.GolfLabWindSource?.courseLayout?.(null,d) || [];
-  // 파 순서: 확인된 코스 자료 → 지도의 홀 길이와 샷 수 → 내가 전에 같은 코스를 기록한 파
-  const same=x=>x.course===d.course&&(x.front||'')===(d.front||'')&&(x.back||'')===(d.back||'')&&((x.startHole||1)<=9)===((d.startHole||1)<=9);
-  const past=d.course?db.rounds.filter(x=>x!==d&&same(x)).at(-1):null;
   return Array.from({length:18},(_,i)=>{
-    const h=list[i],par=h?.par||(h?.shape?.shots?h.shape.shots+2:past?.holes[i]?.par);
-    return par?{...h,par}:h;
+    const h=list[i],got=GolfLabPar.at(d,i,db.rounds,h?.par||(h?.shape?.shots?h.shape.shots+2:0));
+    return got?{...h,par:got.par,parFrom:got.from}:h;
   });
+}
+// 골프장을 고르면 홀별 파를 찾아 아직 적지 않은 홀에만 채운다.
+function findPars10(){
+  const d=db.draft,sign=x=>[x.course,x.front,x.back,x.startHole].join('|'),was=sign(d);
+  if(!d.course)return;
+  GolfLabPar.load(d).then(found=>{
+    if(!found||sign(db.draft)!==was)return;
+    const next=GolfLabStorage.clone(db);refreshCard10(next);
+    if(!commitDB(next))return;
+    const el=document.querySelector('#round-par');
+    if(el)el.textContent=parSummary10();else if(page==='record'&&!modal&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))render();
+  }).catch(()=>{});
 }
 function roundBlank10(i,d){
   const h=makeHole(i), p=roundLayout10(d)[i]?.par;
@@ -134,7 +143,8 @@ function parSummary10(item=db){
     if(value!==(layout[i]?.par??p))changed++;
     total+=value;
   });
-  const basis=verified===18?'코스 자료 기준':verified===0?'기본 파 72 기준':'일부 기본 파 적용';
+  const guessed=layout.some(h=>h?.parFrom==='map');
+  const basis=verified===18?guessed?'지도로 추정한 파':'코스 자료 기준':verified===0?'기본 파 72 기준':'일부 기본 파 적용';
   return '총 파 '+total+' · '+basis+(changed?' · '+changed+'홀 변경':'');
 }
 function refreshCard10(candidate){
@@ -154,8 +164,10 @@ function setDraft(k,v){
   if(k==='date'&&!GolfLabStorage.validDate(v)){toast('날짜를 입력해 주세요.');return}
   const candidate=GolfLabStorage.clone(db);
   candidate.draft[k]=v;
-  if(['course','front','back'].includes(k))refreshCard10(candidate);
+  const place=['course','front','back'].includes(k);
+  if(place)refreshCard10(candidate);
   commitSetup10(candidate);
+  if(place)findPars10();
 }
 function parConfig10(){
   return '<div class="rd-course"><strong id="round-par" aria-live="polite">'+esc(parSummary10())+'</strong><p class="small">현장과 다르면 기록 화면에서 파를 바꿔 주세요.</p></div>';
@@ -228,11 +240,13 @@ function finishRound(){
   const pendingTraining=TrainingUI.pendingId();
   delete candidate.draft.parEdits;
   if(candidate.draft.reviewed===false)candidate.draft.mental={focus:null,tension:null,confidence:null};
-  candidate.rounds.push(candidate.draft);
+  const finished=candidate.draft;
+  candidate.rounds.push(finished);
   candidate.draft=emptyRound();
   candidate.hole=0;
   candidate.form=makeHole(0);
   if(!commitDB(candidate))return;
+  GolfLabPar.share(finished);
   TrainingUI.roundAdded(pendingTraining);
   reviewRound10(db.rounds.length-1,true);
 }
@@ -980,7 +994,7 @@ function pickHalf(scope,key,name){
   const back=pair(d.course,courseName(d.back)||'');
   if(back)d.back=back;else delete d.back;
   refreshCard10(next);
-  if(commitDB(next))render();
+  if(commitDB(next)){render();findPars10()}
 }
 async function suggestCourses(){
   const api=globalThis.GolfLabWindSource,box=$('#course-list'),field=$('#wind-course');
@@ -1495,3 +1509,4 @@ GolfLabCloud.attach({
  normalize:x=>GolfLabStorage.normalize(x,defaultDB(false)),
  rerender:render,toast
 });
+findPars10();

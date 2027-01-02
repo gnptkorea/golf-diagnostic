@@ -82,7 +82,7 @@
     // 긍정 회상 카드. 없으면 예전 기록으로 봅니다.
     if(d.recall!==undefined) requireData(Array.isArray(d.recall)&&d.recall.length<=300&&new Set(d.recall.map(c=>c?.id)).size===d.recall.length&&d.recall.every(c=>object(c)&&str(c.id)&&/^[a-z0-9]{1,24}$/.test(c.id)&&date(c.date)
       &&one(c.kind,["드라이버","우드·유틸리티","아이언","어프로치","벙커샷","퍼팅","그 밖의 샷"])&&["course","event","club"].every(k=>str(c[k])&&c[k].length<=200)&&["lie","scene","cue","feel"].every(k=>str(c[k])&&c[k].length<=500)
-      &&[["hole",18],["shotNo",20],["distance",500],["power",120]].every(([k,top])=>c[k]===null||int(c[k],1,top))));
+      &&(c.clip===undefined||int(c.clip,1,60))&&[["hole",18],["shotNo",20],["distance",500],["power",120]].every(([k,top])=>c[k]===null||int(c[k],1,top))));
     requireData(num(d.goal,50,180)&&str(d.plan));
     if (d.goalPlan!=null) {
       const p=d.goalPlan;

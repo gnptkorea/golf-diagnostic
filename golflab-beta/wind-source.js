@@ -144,7 +144,9 @@
       const dx=(p.lon-a.lon)*cos,dy=p.lat-a.lat;
       return [(dx*north-dy*east)/len2,(dy*north+dx*east)/len2];
     });
-    return {ref,angle:(Math.atan2(y,x)/r+360)%360,keys,path,meters:Math.round(Math.sqrt(len2)*111195)};
+    let length=0;for(let i=1;i<g.length;i++)length+=Math.hypot((g[i].lon-g[i-1].lon)*cos,g[i].lat-g[i-1].lat)*111195;
+    const tag=Number(t.par);
+    return {ref,angle:(Math.atan2(y,x)/r+360)%360,keys,path,length:Math.round(length),...([3,4,5].includes(tag)?{tag}:{}),meters:Math.round(Math.sqrt(len2)*111195)};
   }
   // 군산CC 전주·익산의 티→핀 추정 방위각, 각 코스 1~9번 순서.
   // © OpenStreetMap contributors (ODbL). 지도 선과 대조 방법은 docs/gunsan-directions.md.
@@ -324,6 +326,13 @@
     }
     return {times:Array.from({length:endHour-h+1},(_,i)=>at(h+i)),sources:list.filter(x=>x.id!==used)};
   }
+  // 홀별 파를 알아보려고 지도에 그려진 홀의 길이와 파만 받는다.
+  async function holeInfo(plan){
+    let c=find(plan.course);
+    if(!c){try{await ready()}catch{}c=find(plan.course)}
+    if(!c)return [];
+    return (await layoutFor(c,plan)).map(h=>h?.length?{length:h.length,tag:h.tag}:null);
+  }
   const place=course=>{const c=find(course);return c?{lat:c.lat,lon:c.lon}:null};
-  root.GolfLabWindSource={forecast,compare,place,supports,ready,search,lookup,find,parseCourses,parseHoles,courseLayout};
+  root.GolfLabWindSource={holeInfo,forecast,compare,place,supports,ready,search,lookup,find,parseCourses,parseHoles,courseLayout};
 })(globalThis);
