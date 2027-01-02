@@ -1,0 +1,20 @@
+.practice-summary{margin-top:14px;border-left:3px solid var(--green);padding-left:12px}
+.practice-summary p,.practice-cue p{font-size:16px;line-height:1.55;margin:5px 0;word-break:keep-all;overflow-wrap:anywhere}
+.practice-rank{display:grid;gap:6px;margin-top:12px}
+.practice-row{border:1px solid var(--line);border-radius:12px;background:var(--paper);text-align:left;display:grid;align-items:center;grid-template-columns:22px 1fr auto;min-height:62px;gap:8px;padding:12px}
+.practice-row[aria-pressed=true]{border-color:var(--green);background:var(--green2);box-shadow:inset 3px 0 var(--green)}
+.practice-row>span:first-child,.practice-row strong{font-weight:750;font-variant-numeric:tabular-nums}
+.practice-row>span:nth-child(2){font-weight:650;word-break:keep-all}
+.practice-row small,.carry10 small{display:block;color:var(--muted);font-size:13px;font-weight:450;margin-top:4px}
+.practice-cue{margin:18px 0;padding:14px;background:var(--green2);border-radius:12px}
+.practice-card{margin-bottom:14px}
+.carry10{border-collapse:collapse;width:100%;font-size:16px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.carry10 td,.carry10 th{text-align:right;padding:12px 2px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.carry10 thead th{color:var(--muted);font-size:14px;white-space:nowrap}
+.carry10 th:first-child{text-align:left;max-width:6em}
+.carry10 td strong{color:var(--green)}
+.carry-wind{display:flex;gap:12px;align-items:center;min-height:48px}
+.carry-wind input[type=checkbox]{width:24px;height:24px;accent-color:var(--green)}
+#club-suggestion{overflow-wrap:anywhere}
+/* 글자가 짧은 탭과 설정 버튼도 44px 터치 영역을 지킨다. */
+.page .tabs button,.page .text-link{min-width:44px}

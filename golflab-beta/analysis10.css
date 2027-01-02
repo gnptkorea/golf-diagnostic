@@ -1,0 +1,27 @@
+.metrics10{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.metrics10 button,.rank10{display:flex;min-height:48px;align-items:center;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;font-variant-numeric:tabular-nums}
+.metrics10 button{flex-direction:column;justify-content:center;padding:9px 1px;min-width:0;gap:3px}
+.metrics10 button[aria-pressed=true]{color:var(--teal);box-shadow:inset 0 0 0 1px currentColor;border-color:currentColor;background:var(--soft)}
+.metrics10 span{font-size:clamp(13px,2vw,15px);font-weight:570;line-height:1.25;letter-spacing:-.055em;word-break:keep-all}
+.metrics10 b{font-size:clamp(17px,4.8vw,24px);letter-spacing:-.04em}
+.metrics10:not(.compare10) button:first-child{grid-column:span 2;flex-direction:row;gap:10px}
+.rank10{border:0;border-radius:0;border-bottom:1px solid var(--line);width:100%;gap:10px;padding:10px 0;text-align:left;font-size:16px}
+.rank10 b{font-size:14px;min-width:25px;line-height:25px;border-radius:50%;background:var(--soft);color:var(--teal);text-align:center}
+.rank10 strong{margin-left:auto;white-space:nowrap;color:var(--teal)}
+.chart10{overflow-x:auto;margin:18px 0 12px}
+.chart10 .gl-line{height:135px}
+.ticks10{display:flex;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticks10 span{flex:1;font-size:13px;text-align:center}
+.ticks10:first-child span{font-size:15px;color:var(--ink);font-weight:680}
+.compare10{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+.options10{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));border-top:1px solid var(--line);padding-top:14px}
+.goal10{display:flex;align-items:center;gap:12px;margin:16px 0}
+.goal10 strong{font-size:38px;color:var(--teal);letter-spacing:-.04em}
+.page-analysis .focus-plot{padding-top:5px}
+.page-analysis .plot-read strong{font-size:42px}
+.page-analysis .plot-date{margin-top:0}
+.page-analysis .plot-info{margin:0}
+.page-analysis .measure-head{margin:16px 0 10px}
+.page-analysis .two{align-items:start}
+@media(min-width:950px){.metrics10:not(.compare10){grid-template-columns:repeat(8,minmax(0,1fr))}.page-analysis .plot-track{height:250px}.page-analysis .plot-num{top:calc(32px + var(--v)*1.9px)}}
+@media(max-width:365px){.metrics10{gap:4px}.metrics10 b{font-size:16px}.metrics10:not(.compare10) button:first-child{gap:4px}.page-analysis .pace-row{gap:3px}}

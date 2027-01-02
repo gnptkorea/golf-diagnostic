@@ -1,0 +1,31 @@
+.rd-course,.rd-reflect fieldset{border:none;border-top:1px solid var(--line);padding:12px 0;margin:18px 0}
+.rd-course .seg{margin:8px 0 14px}
+.rd-course strong,.rd-par{color:var(--green)}
+.rd-course p,.rd-par{margin-top:4px}
+.rd-hole,.rd-counter{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.rd-hole h2,.page-record .topline>div{overflow-wrap:anywhere;min-width:0}
+.rd-counter{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rd-hole .seg button{min-width:44px;padding-inline:6px}
+.rd-reflect{font-size:16px;line-height:1.45;word-break:keep-all}
+.rd-reflect legend{font-size:18px;color:var(--green);font-weight:750;padding-right:10px}
+.rd-reflect p{margin:0 0 8px}
+.rd-reflect label{display:flex;align-items:center;gap:9px;min-height:48px;padding:7px 6px;position:relative;border-radius:10px;cursor:pointer}
+.rd-reflect input{opacity:0;width:1px;height:1px;min-height:0;position:absolute;padding:0}
+.rd-reflect label span{flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;width:32px;height:32px;font-weight:700}
+.rd-reflect input:checked+span{color:var(--paper);background:var(--green)}
+.rd-reflect label:has(:checked){background:var(--green2);font-weight:650;color:var(--green)}
+.rd-reflect input:focus-visible+span{outline:3px solid var(--green);outline-offset:2px}
+.rd-reflect .rd-footer{display:grid;gap:8px;grid-template-columns:1fr 1fr;position:sticky;bottom:-22px;background:var(--paper);padding:10px 0 20px;border-top:1px solid var(--line)}
+.rd-reflect .rd-footer .btn{padding:6px 4px;font-size:15px;white-space:normal}
+.page-record .seg button{min-width:44px}
+.page-record details summary{cursor:pointer;min-height:44px;padding:10px 0}
+@media(max-width:540px){
+.page-record .hole-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.rd-counter .counter{padding:1px}
+.rd-counter .counter button{width:44px;min-height:48px;flex:0 0 44px}
+.rd-counter .counter strong{font-size:24px}
+}
+@media(max-width:367px){
+.rd-counter,.rd-hole{grid-template-columns:1fr}
+.page-record .hole-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}

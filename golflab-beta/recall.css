@@ -1,0 +1,43 @@
+/* 긍정 회상 카드. 초록 = 내가 해낸 것. */
+.rc{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);word-break:keep-all;overflow-wrap:anywhere}
+.rc-steps{display:grid;grid-auto-flow:column;gap:5px}.rc-steps i{height:5px;border-radius:5px;background:var(--well)}.rc-steps i.on{background:var(--green)}
+.rc-ask{font:600 22px/1.35 var(--display);letter-spacing:-.03em}
+.rc .field{margin:0}.rc textarea{font-size:17px;line-height:1.55;border-radius:14px}
+.rc textarea::placeholder{color:var(--muted)}
+#recall-guess:empty{display:none}
+.rc-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rc-more .rc-pair{margin-bottom:10px}
+.rc summary,.rc-about summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--green);font-weight:600;font-size:15px}
+.rc-about p{margin-bottom:10px;font-size:15px;color:var(--muted);word-break:keep-all}
+.rc-chips{display:flex;flex-wrap:wrap;gap:8px}
+.rc-chips button{min-height:46px;padding:8px 15px;border-radius:99px;border:1px solid var(--line);background:var(--well);color:var(--ink);font-weight:600;font-size:16px}
+.rc-chips.light button{min-height:44px;padding:6px 13px;font-size:15px;font-weight:400}
+.rc-chips button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on)}
+.rc-chips.line{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rc-chips.line button{flex:none}
+.rc-mic{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:16px;border:1px solid var(--green);background:var(--green2);color:var(--green);font-weight:600;font-size:17px}
+.rc-mic svg{width:26px;height:26px}.rc-mic[aria-pressed=true]{background:var(--green);color:var(--on)}
+.rc-foot{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;position:sticky;bottom:-22px;background:var(--paper);padding:10px 0 22px;margin-bottom:-22px}
+.rc .btn,.rc-home .btn,.rc-row .btn,.rc-two .btn{border-radius:14px;font-weight:600}
+.rc .btn:not(.secondary){background:var(--green);color:var(--on);border:0}.rc .btn.secondary{background:var(--well);color:var(--ink);border:1px solid var(--line)}
+.rc-ok{display:flex;align-items:center;gap:8px;color:var(--green);font-weight:600}.rc-ok svg{width:22px;flex:none}
+.rc-card{border:1px solid var(--line);border-radius:20px;padding:20px 18px;background:var(--hero);box-shadow:var(--edge)}
+.rc-where{font-size:15px;color:var(--muted)}
+.rc-card h3{font:700 25px/1.3 var(--display);letter-spacing:-.04em;margin-top:4px}
+.rc-facts{font-size:14px;color:var(--muted);margin-top:6px}
+.rc-card dl{display:grid;gap:14px;margin:18px 0 0}.rc-card dt{font-size:14px;color:var(--muted)}.rc-card dd{margin:2px 0 0;font-size:16px;line-height:1.55;white-space:pre-line}
+.rc-card .rc-cue dd{font:600 20px/1.45 var(--display);color:var(--green)}
+.rc-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px}.rc-track::-webkit-scrollbar{display:none}
+.rc-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:1px}
+.rc-say{padding:0 4px;color:var(--green)}
+.rc-pager{display:flex;align-items:center;justify-content:center;gap:18px;font-variant-numeric:tabular-nums}
+.rc-pager button{width:48px;height:48px;border-radius:50%;background:var(--well);font-size:26px;line-height:1}.rc-pager button:disabled{opacity:.35}
+.rc-home{margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--panel);box-shadow:var(--edge);word-break:keep-all}
+.rc-home p{color:var(--muted);margin-top:6px}
+.rc-last{display:grid;gap:3px;text-align:left;width:100%;padding:0;color:var(--ink)}
+.rc-last small{font-size:14px}.rc-last strong{font:600 19px/1.35 var(--display);letter-spacing:-.03em}
+.rc-last span{font-size:15px;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rc-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}.rc-two .btn{padding-inline:8px}
+.rc-before{margin-bottom:12px}
+.rc-row{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:12px 0;margin-top:12px}.rc-row+.rc-row{margin-top:0}.rc-row:last-child{padding-bottom:0}
+.rc-row .rc-last{flex:1;min-width:0}.rc-row .rc-last strong{font-size:17px}.rc-row .btn{flex:none}
+.rc .field{min-width:0;grid-template-columns:minmax(0,1fr)}.rc .field input{min-width:0;max-width:100%}@media(max-width:374px){.rc-pair{gap:6px}.rc-pair input{padding-inline:8px}}
