@@ -102,6 +102,32 @@ const TrainingUI = (() => {
     return { name: r.drill.name, minutes:r.practice.task.minutes, tasks: r.steps, reason: r.practice.notes[r.practice.count?1:0] };
   }
 
+  // 처음 시작: 최근 스코어 → 최근 라운드 떠올리기 → 맞춤 훈련
+  let detail = null;
+  const needsStart = () => !prefs.demo && !db.rounds.length && !db.draft.holes.some(Boolean) && !(golfer() && db.golfer.detail);
+  function startView() {
+    const g = golfer(), head = n => '<div class="topline home-title"><h1>내 기록부터 넣어 주세요</h1></div><p class="small start-step">' + n + " / 2 단계</p>";
+    if (!g) return head(1) + card('<h2>최근 스코어</h2>' + registerForm(), "start-card");
+    if (!detail) detail = { three: "", penalty: "", feel: null };
+    const num = (k, label, max) => '<div class="field"><label for="st-' + k + '">' + label + '</label><input id="st-' + k + '" type="number" inputmode="numeric" min="0" max="' + max + '" placeholder="기억나지 않으면 비워 두세요" value="' + esc(detail[k]) + '" oninput="TrainingUI.setDetail(\'' + k + '\',this.value)"></div>';
+    const feels = Object.entries(feelName10).map(([k, v]) => '<button type="button" aria-pressed="' + (detail.feel === k) + '" onclick="TrainingUI.setFeel(\'' + k + '\')">' + v + "</button>").join("");
+    return head(2) + card('<h2>가장 최근 라운드를 떠올려 보세요</h2><p class="body spaced">' + (g.entries?.length ? "적어 주신 스코어로 보면 " : "") + "<strong>" + esc(g.level) + "</strong> 수준이에요. 어디서 타수를 잃었는지 알려 주시면 그 연습부터 골라 드려요.</p>"
+      + num("three", "쓰리 퍼팅을 한 홀 수", 18) + num("penalty", "OB·해저드 벌타 수", 40)
+      + '<div class="field"><label id="st-feel">타수를 가장 많이 잃은 곳</label><div class="start-feel" role="group" aria-labelledby="st-feel">' + feels + "</div></div>"
+      + '<div class="stack spaced">' + btn("내 훈련 보기", "TrainingUI.saveDetail()", "full") + btn("기억나지 않아요", "TrainingUI.saveDetail(true)", "full secondary") + btn("스코어 다시 적기", "TrainingUI.openRegister()", "full secondary") + "</div>", "start-card");
+  }
+  function setDetail(k, v) { detail[k] = v; }
+  function setFeel(k) { detail.feel = detail.feel === k ? null : k; render(); }
+  function saveDetail(skip = false) {
+    const read = (k, max) => { const t = String(detail[k]).trim(), n = Number(t); return skip || t === "" ? null : Number.isInteger(n) && n >= 0 && n <= max ? n : NaN; };
+    const d = { three: read("three", 18), penalty: read("penalty", 40), feel: skip ? null : detail.feel };
+    if (Number.isNaN(d.three)) { toast("쓰리 퍼팅은 0부터 18까지 적어 주세요."); return; }
+    if (Number.isNaN(d.penalty)) { toast("벌타 수를 확인해 주세요."); return; }
+    if (!skip && d.three === null && d.penalty === null && !d.feel) { toast("하나만 알려 주셔도 돼요. 모르면 '기억나지 않아요'를 눌러 주세요."); return; }
+    if (!store(x => { x.golfer.detail = d; })) { render(); return; }
+    detail = null; reset(); navigate("today"); toast("기록에 맞춰 훈련을 골랐습니다.");
+  }
+
   // 첫 등록
   function registerCard() {
     if (level()) return "";
@@ -128,6 +154,7 @@ const TrainingUI = (() => {
   function chooseLevel(v) { if (D.levels.includes(v)) finishRegister(v, [], null); }
   function finishRegister(lv, entries, result) {
     if (!store(d => { d.golfer = { level: lv, gender: form.gender, tee: form.tee, entries, date: today }; })) { render(); return; }
+    if (needsStart()) { form = null; detail = null; reset(); modal = ""; render(); window.scrollTo({ top: 0, behavior: "instant" }); return; }
     form = { ...form, done: { level: lv, text: result ? result.text : "고른 타수로 시작합니다.", note: result ? result.note : "3라운드가 쌓이면 실제 기록으로 다시 맞춥니다." } };
     reset(); render();
   }
@@ -137,7 +164,7 @@ const TrainingUI = (() => {
     const tees = Object.keys(D.registration.tees[form.gender]);
     return '<p class="body">' + D.registration.intro + "</p>"
       + field("성별 (티 기준)", seg(["남자", "여자"], form.gender, "TrainingUI.setGender")) + field("평소 치는 티", seg(tees, form.tee, "TrainingUI.setTee"))
-      + form.rounds.map((r, i) => '<div class="field reg-round"><label for="reg' + i + '">라운드 ' + (i + 1) + '</label><input id="reg' + i + '" type="number" inputmode="numeric" min="50" max="200" placeholder="스코어 (파 72 기준)" value="' + esc(r.score) + '" oninput="TrainingUI.setScore(' + i + ',this.value)"><div class="seg" role="group" aria-label="라운드 ' + (i + 1) + ' 골프장 난이도">' + ["쉬움", "보통", "어려움"].map(x => choice(x, r.difficulty, "TrainingUI.setDifficulty(" + i + ",'" + x + "')")).join("") + "</div></div>").join("")
+      + form.rounds.map((r, i) => '<div class="field reg-round"><label for="reg' + i + '">' + (i ? "라운드 " + (i + 1) : "가장 최근 라운드") + '</label><input id="reg' + i + '" type="number" inputmode="numeric" min="50" max="200" placeholder="스코어 (파 72 기준)" value="' + esc(r.score) + '" oninput="TrainingUI.setScore(' + i + ',this.value)"><div class="seg" role="group" aria-label="라운드 ' + (i + 1) + ' 골프장 난이도">' + ["쉬움", "보통", "어려움"].map(x => choice(x, r.difficulty, "TrainingUI.setDifficulty(" + i + ",'" + x + "')")).join("") + "</div></div>").join("")
       + (form.rounds.length < D.registration.maxRounds ? btn("라운드 추가", "TrainingUI.addRound()", "full secondary") : "") + '<div class="spaced">' + btn("내 수준 보기", "TrainingUI.saveRegister()", "full") + "</div>"
       + field("스코어를 모르면 평소 타수를 고르세요", '<select aria-label="평소 타수" onchange="TrainingUI.chooseLevel(this.value)"><option value="">평소 타수 선택</option>' + D.levels.map(x => "<option>" + x + "</option>").join("") + "</select>");
   }
@@ -194,6 +221,7 @@ const TrainingUI = (() => {
     return section("이번 결과", card('<div class="scorebig">' + e.now.success + '<span class="goal-unit"> / ' + e.now.tries + '번</span></div><p class="body spaced"><strong>' + esc(e.praise || (e.reached === false ? "이번 목표에는 닿지 못했습니다. 같은 목표에 다시 도전하세요." : "")) + '</strong></p><p class="body">' + esc(e.text) + '</p><p class="small spaced">다시 재는 날: ' + esc(e.retestOn) + "</p>"));
   }
   function todayView() {
+    if (needsStart() && !drillPick) return card('<h2>내 기록부터 넣어 주세요</h2><p class="body spaced">최근 라운드를 적으면 나에게 맞는 훈련을 골라 드려요. 1분이면 끝나요.</p><div class="spaced">' + btn("기록 넣기", "navigate('today')", "full") + "</div>", "start-card") + libraryLink();
     const r = current();
     if (r.status === "stop") return card("<h2>오늘은 쉬세요</h2><p class=\"body spaced\">" + esc(r.message) + '</p><ul class="plain-list">' + r.safety.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" + btn("통증 표시 해제", "TrainingUI.setPain(false)", "full secondary"));
     const p=r.practice, t=p.task;
@@ -501,5 +529,5 @@ const TrainingUI = (() => {
     return section("다음 목표", '<div class="metric-grid goal-grid">' + T.analysisGoals(db.rounds, golfer()?.level ?? null, golfer()).map(x => '<div class="metric"><small>' + x.name + (x.name === "쓰리 퍼팅" ? " (줄이기)" : "") + "</small><strong>" + show(x.goal, x.unit) + '</strong><div class="tiny">' + (x.average === null ? "기록 없음" : "내 평균 " + show(x.average, x.unit)) + (x.source === "level" ? " · 해외 골퍼 평균" : "") + "</div></div>").join("") + '</div><p class="small spaced">파온과 쓰리 퍼팅은 라운드당 개수입니다. 목표는 분석 기간과 관계없이 최근 5라운드로 정하며, 3라운드부터 내 평균에 맞춰 올립니다.</p>', level() ? '<span class="tag">' + esc(level()) + "</span>" : "");
   }
   function modeChanged() { practiceFocus="";taskIndex=0;swapIndex=-1;libraryKind = "class101"; areaPick = "자동"; drillPick = null;  answer = null; pain = false; form = null; yipsAnswers = Array(12).fill(null); reset(); }
-  return { keepEntry, restoreEntry, startFocus, chooseTask, changeTime, coachPlayer, playCoach, libraryLink, openLibrary, libraryView, toggleLesson, taskInfo, pendingId, roundAdded, dueLink, alternatives, openDrill, stepSuccess, registerCard, registerForm, openRegister, setGender, setTee, setScore, setDifficulty, addRound, saveRegister, chooseLevel, start, setArea, setAnswer, setPain, retest, setSuccess, saveResult, goHarder, todayView, setYips, saveYips, startYips, yipsView, goalsView, modeChanged, tees: () => Object.keys(D.registration.tees[golfer()?.gender ?? "남자"]), defaultTee: () => golfer()?.tee ?? "화이트", setDrillArea };
+  return { needsStart, startView, setDetail, setFeel, saveDetail, keepEntry, restoreEntry, startFocus, chooseTask, changeTime, coachPlayer, playCoach, libraryLink, openLibrary, libraryView, toggleLesson, taskInfo, pendingId, roundAdded, dueLink, alternatives, openDrill, stepSuccess, registerCard, registerForm, openRegister, setGender, setTee, setScore, setDifficulty, addRound, saveRegister, chooseLevel, start, setArea, setAnswer, setPain, retest, setSuccess, saveResult, goHarder, todayView, setYips, saveYips, startYips, yipsView, goalsView, modeChanged, tees: () => Object.keys(D.registration.tees[golfer()?.gender ?? "남자"]), defaultTee: () => golfer()?.tee ?? "화이트", setDrillArea };
 })();

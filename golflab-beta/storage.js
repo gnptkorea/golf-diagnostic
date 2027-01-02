@@ -27,6 +27,8 @@
       const g=d.golfer;
       requireData(object(g) && one(g.level,levels) && has(tees,g.gender) && has(tees[g.gender],g.tee) && date(g.date));
       requireData(Array.isArray(g.entries) && g.entries.length<=T.registration.maxRounds && g.entries.every(e=>object(e) && int(e.score,50,200) && has(difficulty,e.difficulty) && has(tees,e.gender) && has(tees[e.gender],e.tee)));
+      const t=g.detail;
+      requireData(t===undefined || (object(t) && (t.three===null||int(t.three,0,18)) && (t.penalty===null||int(t.penalty,0,40)) && (t.feel===null||one(t.feel,["tee","green","short","putting","focus"]))));
     }
     if (d.yips12!==undefined) requireData(object(d.yips12) && date(d.yips12.date) && Array.isArray(d.yips12.answers) && d.yips12.answers.length===12 && d.yips12.answers.every(x=>int(x,0,3)));
     if (d.training.hard!==undefined) requireData(Array.isArray(d.training.hard) && d.training.hard.length<=200 && d.training.hard.every(x=>T.drills.some(y=>y.id===x)));
@@ -40,7 +42,7 @@
     requireData(!complete || (h.putts <= h.strokes && h.penalty <= h.strokes-h.putts));
     requireData(h.first === null || num(h.first));
     requireData(h.penaltyAt===undefined || one(h.penaltyAt,["티샷","그린 공략","그린 주변","기타","미기록"]));
-    const choices = {tee:["좌","중앙","페어웨이","우"],shape:["주구질","반대구질"],good:["예","아니오"],routine:["완료","미완료"],wind:["맞바람","뒷바람","옆바람","훅바람","슬라이스바람","무풍"]};
+    const choices = {tee:["좌","중앙","페어웨이","우","그린 온"],shape:["주구질","반대구질"],good:["예","아니오"],routine:["완료","미완료"],wind:["맞바람","뒷바람","옆바람","훅바람","슬라이스바람","무풍"]};
     for (const k of Object.keys(choices)) requireData(one(h[k],[...choices[k],"미기록"]));
     return clone(h);
   }

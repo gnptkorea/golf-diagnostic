@@ -86,6 +86,7 @@ function homeWhy11(t) {
   return top ? '<p class="why11">가장 많이 잃은 곳<br><span class="loss-name">' + top.label + '</span> 라운드당 ' + fmt(top.value) + '타</p>' : '<p class="why11">' + esc(t.reason) + '</p>';
 }
 function home11() {
+  if (TrainingUI.needsStart()) return TrainingUI.startView();
   const s = state11(db.rounds), registered = registeredScores(), done = db.draft.holes.filter(Boolean).length;
   return '<div class="topline home-title"><h1>내 골프</h1>' + btn(done ? '라운드 이어가기' : '라운드 기록', "navigate('record')", 'smallbtn secondary') + '</div>'
     + (!s.now.length ? TrainingUI.registerCard() : '')

@@ -9,3 +9,8 @@
 .login .cloud-check{display:flex;grid-template-columns:none}.login .cloud-check input,.ages input{width:22px;height:22px;min-height:0;flex:none;padding:0;margin:0}
 .ages{border:0;padding:0;margin:0;display:flex;gap:20px;flex-wrap:wrap}.ages legend{font-weight:650;margin-bottom:8px;padding:0}.login .ages label{display:flex;align-items:center;gap:8px;font-weight:500;min-height:44px}
 .login details p{margin:8px 0}
+.start-step{margin:-8px 0 12px}.start-feel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.start-feel button{min-height:48px;padding:8px;font:inherit;font-weight:650;color:inherit;border:1px solid var(--line);border-radius:8px;background:transparent}.start-feel button[aria-pressed=true]{border-color:var(--green);background:color-mix(in srgb,var(--green) 22%,transparent)}
+.start-card input[type=number]{width:100%;text-align:left;font-size:17px;padding:0 14px}
+.seg{flex-wrap:wrap}.seg button{min-width:0;white-space:normal;word-break:keep-all;line-height:1.25}
+.seg:has(>button:nth-child(5)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+main.wrap{overflow-x:clip}

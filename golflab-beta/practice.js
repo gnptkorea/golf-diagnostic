@@ -1,10 +1,21 @@
 "use strict";
 // Never infer the source of a penalty from tee direction alone.
+const feelName10={tee:'티샷',green:'아이언샷',short:'그린 주변 어프로치',putting:'퍼팅',focus:'집중과 마음'};
+// 홀별 기록이 없을 때, 처음에 떠올려 적은 최근 라운드로 먼저 할 연습을 고른다.
+function startLosses10(g) {
+  const d=g?.detail;if(!d)return [];
+  const score=g.entries?.[0]?.score, rest=Math.max(0,(Number.isFinite(score)?score-72:0)-(d.penalty||0)-(d.three||0)), out={};
+  if(d.penalty)out.penalty=d.penalty;
+  if(d.three)out.putting=d.three;
+  if(d.feel)out[d.feel]=(out[d.feel]||0)+Math.max(2,rest*.5);
+  const say={penalty:'벌타 '+d.penalty+'타',putting:d.three?'쓰리 퍼팅 '+d.three+'홀':'많이 잃었다고 느낀 퍼팅'};
+  return Object.entries(out).map(([key,value])=>({key,value,label:say[key]||'많이 잃었다고 느낀 '+feelName10[key]})).sort((a,b)=>b.value-a.value);
+}
 function practicePlan10(rounds, minutes, level, focus, history, preferred) {
   const D = GolfLabTrainingData, T = GolfLabTraining;
   const recent = T.recentRounds(rounds.filter(r => r.holes.length === 18 && r.holes.every(Boolean)), 5);
   const h = recent.flatMap(r => r.holes), count = recent.length;
-  const losses = loss10(recent).filter(x => x.value > 0);
+  const told = count ? [] : startLosses10(db.golfer), losses = count ? loss10(recent).filter(x => x.value > 0) : told;
   const sum = (a, key) => a.reduce((n,x) => n+(x[key]||0),0);
   const rate = (x,n) => n ? Math.round(100*x/n)+'%' : '기록 없음';
   const gir = h.filter(x => x.strokes - x.putts <= x.par - 2), missed=h.filter(x=>x.strokes-x.putts>x.par-2);
@@ -13,7 +24,7 @@ function practicePlan10(rounds, minutes, level, focus, history, preferred) {
   const byShot = ['티샷','그린 공략','그린 주변'].map(name=>({name,
     n:sum(h.filter(x=>x.penaltyAt?.replace?.(/ /g,'')===name.replace(/ /g,'')),'penalty')
   })).sort((a,b)=>b.n-a.n);
-  const origin = byShot[0].n>0 && byShot[0].n*2>=penalty && byShot[0].n>byShot[1].n ? byShot[0].name : '';
+  const origin = byShot[0].n>0 && byShot[0].n*2>=penalty && byShot[0].n>byShot[1].n ? byShot[0].name : told.some(x=>x.key==='tee') ? '티샷' : '';
   const levels = ['focus','tension','confidence'].map(key=>{
     const a=recent.map(r=>rating10(r,key)).filter(v=>Number.isInteger(v)&&v>=1&&v<=5);
     return {key,n:a.length,avg:a.reduce((s,v)=>s+v,0)/a.length};
@@ -38,7 +49,12 @@ function practicePlan10(rounds, minutes, level, focus, history, preferred) {
     if(penalty)notes.push('벌타 '+penalty+'타 · '+(origin?origin+'에서 '+byShot[0].n+'타를 기록했어요.':'안전한 목표를 먼저 정해 보세요.'));
     if(surge) notes[notes.length-1]+=' 시작 세 홀의 벌타는 '+early+'타예요. 첫 티샷 전에 숨을 길게 내쉬세요.';
     notes.push('세이브율 '+rate(missed.filter(x=>x.strokes<=x.par).length,missed.length)+' · 파온 후 원퍼트율 '+rate(gir.filter(x=>x.putts===1).length,gir.length));
+    const three=h.filter(x=>x.par===3&&['좌','우','그린 온'].includes(x.tee)), lost=three.filter(x=>x.tee!=='그린 온'), lefts=lost.filter(x=>x.tee==='좌').length;
+    if(three.length>=4)notes.push('파3 티샷 '+three.length+'번 중 그린 온 '+(three.length-lost.length)+'번'+(lost.length?' · 놓친 쪽은 왼쪽 '+lefts+'번, 오른쪽 '+(lost.length-lefts)+'번':''));
     notes.push('라운드당 퍼팅 '+(sum(h,'putts')/count).toFixed(1)+'개 · 쓰리 퍼팅 '+(h.filter(x=>x.putts>=3).length/count).toFixed(1)+'홀');
+  }else if(told.length){
+    notes.push('적어 주신 최근 라운드에서 '+told[0].label+'부터 골랐어요.');
+    notes.push('라운드를 홀별로 기록하면 더 정확하게 골라 드려요.');
   }else notes.push('18홀 기록이 쌓이면 타수를 잃은 순서로 추천해요. 지금은 기본 연습으로 시작해요.');
   const tasks=[];
   function push(key, reason, weight, chosen){
@@ -54,7 +70,7 @@ function practicePlan10(rounds, minutes, level, focus, history, preferred) {
   else if(focus && Object.hasOwn(pool,focus))push(focus,'분석에서 선택한 연습',first);
   for(const x of losses){
     if(tasks[0]?.key===x.key || (distance && x.key==='putting'))continue;
-    push(x.key,x.label+' · '+x.value.toFixed(1)+'타',x.value);
+    push(x.key,count?x.label+' · '+x.value.toFixed(1)+'타':x.label,x.value);
   }
   if(surge)push('tension','시작 세 홀 긴장 풀기',.4*first);
   if(levels.length)push(levels[0].key,({confidence:'자신감',focus:'집중',tension:'긴장 조절'})[levels[0].key]+' · 평균 '+levels[0].avg.toFixed(1)+'점',.35*first);

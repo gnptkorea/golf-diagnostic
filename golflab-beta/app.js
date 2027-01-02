@@ -89,7 +89,7 @@ const card=(html,cls='')=>'<div class="card '+cls+'">'+html+'</div>';
 const btn=(t,act,cls='')=>'<button class="btn '+cls+'" onclick="'+act+'">'+t+'</button>';
 const tab=(t,active,act)=>'<button class="'+(active?'active':'')+'" onclick="'+act+'">'+t+'</button>';
 const line=(t,content,sub='')=>'<div class="listrow"><div class="grow"><strong>'+t+'</strong>'+(sub?'<div class="small">'+sub+'</div>':'')+'</div>'+content+'</div>';
-const choice=(label,val,act)=>'<button class="choice '+(label===val?'active':'')+'" onclick="'+act+'">'+esc(label)+'</button>';
+const choice=(label,val,act)=>'<button class="choice '+(label===val?'active':'')+'" onclick="'+act+'">'+esc(label==='슬라이스바람'?'슬라이스 바람':label)+'</button>';
 const seg=(arr,val,act)=>'<div class="seg">'+arr.map(x=>choice(x,val,act+"('"+x+"')")).join('')+'</div>';
 const field=(label,html)=>'<div class="field"><label>'+label+'</label>'+html+'</div>';
 const pickInput=(type,html)=>type==='date'||type==='time'?'<span class="pick11">'+html+(type==='date'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>')+'</span>':html;
@@ -102,7 +102,14 @@ function setMental(k,n){db.draft.mental[k]=n;save();render()}
 
 // Course names are in playing order, while holes are indexed by scorecard number.
 function roundLayout10(d){
-  return globalThis.GolfLabWindSource?.courseLayout?.(null,d) || [];
+  const list=globalThis.GolfLabWindSource?.courseLayout?.(null,d) || [];
+  // 파 순서: 확인된 코스 자료 → 지도의 홀 길이와 샷 수 → 내가 전에 같은 코스를 기록한 파
+  const same=x=>x.course===d.course&&(x.front||'')===(d.front||'')&&(x.back||'')===(d.back||'')&&((x.startHole||1)<=9)===((d.startHole||1)<=9);
+  const past=d.course?db.rounds.filter(x=>x!==d&&same(x)).at(-1):null;
+  return Array.from({length:18},(_,i)=>{
+    const h=list[i],par=h?.par||(h?.shape?.shots?h.shape.shots+2:past?.holes[i]?.par);
+    return par?{...h,par}:h;
+  });
 }
 function roundBlank10(i,d){
   const h=makeHole(i), p=roundLayout10(d)[i]?.par;
@@ -127,7 +134,7 @@ function parSummary10(item=db){
     if(value!==(layout[i]?.par??p))changed++;
     total+=value;
   });
-  const basis=verified===18?'코스 기준':verified===0?'기본 파 72 기준':'일부 기본 파 적용';
+  const basis=verified===18?'코스 자료 기준':verified===0?'기본 파 72 기준':'일부 기본 파 적용';
   return '총 파 '+total+' · '+basis+(changed?' · '+changed+'홀 변경':'');
 }
 function refreshCard10(candidate){
@@ -159,6 +166,7 @@ function setForm(k,v){
     const next=GolfLabStorage.clone(db);
     (next.draft.parEdits??={})[db.hole]=v;
     next.form.par=v;
+    if(next.form.tee===(v===3?'페어웨이':'그린 온'))next.form.tee='미기록';
     commitDB(next);
   }else{db.form[k]=v;save()}
   render();
@@ -730,9 +738,9 @@ function record(){
  const fields=card('<div class="rd-hole"><h2>'+name+'</h2><div class="seg">'+[3,4,5].map(p=>choice('파'+p,'파'+f.par,"setForm('par',"+p+')')).join('')+'</div></div>'+
    '<div class="rd-counter spaced">'+counter('타수','strokes')+counter('퍼팅','putts')+'</div><div class="spaced">'+counter('벌타','penalty')+'</div>'+
    (f.penalty?field('벌타가 나온 곳 · 선택',seg(['티샷','그린 공략','그린 주변','기타','미기록'],f.penaltyAt||'미기록','setPenaltyAt10')):'')+
-   field('티샷 방향',legacyTee+seg(['좌','페어웨이','우','미기록'],f.tee,'setTee'))+
+   (f.par===3?field('티샷 결과',(f.tee==='페어웨이'?'<p class="small">이전 기록 · 페어웨이. 파3는 그린 온, 좌, 우 중에서 다시 골라 주세요.</p>':legacyTee)+seg(['좌','그린 온','우','미기록'],f.tee,'setTee')+'<p class="small">좌·우는 그린을 놓친 쪽이에요.</p>'):field('티샷 방향',legacyTee+seg(['좌','페어웨이','우','미기록'],f.tee,'setTee')))+
    field('첫 퍼팅 거리 (m)',input('number',f.first,'setFirst','min="0" inputmode="decimal" step="any" placeholder="미기록"'))+
-   (prefs.mode==='일반 골퍼'?'<div class="spaced">'+btn(detail?'상세 기록 접기':'상세 기록 추가','detailOpen=!detailOpen;render()','full secondary')+'</div>':'')+
+   (prefs.mode==='일반 골퍼'?'<div class="spaced">'+btn(detail?'더 적기 접기':'구질·굿롤·루틴·바람 적기 (선택)','detailOpen=!detailOpen;render()','full secondary')+'</div>':'')+
    (detail?field('구질',seg(['주구질','반대구질','미기록'],f.shape,'setShape'))+field('굿롤',seg(['예','아니오','미기록'],f.good,'setGood'))+
      field('루틴 수행',seg(['완료','미완료','미기록'],f.routine,'setRoutine'))+field('바람',legacyWind+seg(['맞바람','뒷바람','훅바람','슬라이스바람','무풍','미기록'],f.wind,'setWindType')):'')+
    '<div class="stack rd-save">'+recordActions()+RecallUI.inRound()+'</div>'+
