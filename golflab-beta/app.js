@@ -104,7 +104,7 @@ function setMental(k,n){db.draft.mental[k]=n;save();render()}
 function roundLayout10(d){
   const list=globalThis.GolfLabWindSource?.courseLayout?.(null,d) || [];
   return Array.from({length:18},(_,i)=>{
-    const h=list[i],got=GolfLabPar.at(d,i,db.rounds,h?.par||(h?.shape?.shots?h.shape.shots+2:0));
+    const h=list[i],got=GolfLabPar.at(d,i,db.rounds,h?.par||(h?.shape?.shots&&!h.shape.drawn?h.shape.shots+2:0));
     return got?{...h,par:got.par,parFrom:got.from}:h;
   });
 }

@@ -133,7 +133,7 @@ async function open(u){
   else if(!await sync()){ // 처음 쓰는 기기에서는 서버 기록을 확인하기 전에 빈 기록으로 시작하지 않는다
     user=null;loginView("서버에서 기록을 가져오지 못했습니다. 연결을 확인하고 다시 로그인해 주세요.");return;
   }
-  const s=document.createElement("script");s.src="app.js?v=01021540";document.body.appendChild(s);
+  const s=document.createElement("script");s.src="app.js?v=01021548";document.body.appendChild(s);
 }
 async function start(){
   const last=get(LAST);

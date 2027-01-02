@@ -343,7 +343,7 @@ const TrainingUI = (() => {
     if(link?.endsWith(".mp4"))return playButton(key,label,deep);
     if(link)return '<div class="coach-lesson"><a class="coach-open" href="'+esc(link)+'" target="_blank" rel="noopener">'+playMark+'<span>'+esc(label)+'</span></a></div>';
     const name=D.class101.lectures[key];
-    return name&&!deep?'<p class="small spaced">이 영상은 준비하고 있어요.</p>':"";
+    return "";
   }
   function playButton(key,label,deep){
     return '<div class="coach-lesson"><button type="button" class="coach-open" data-lecture="'+key+'"'+(deep?' data-deep="1"':'')+' aria-expanded="false" onclick="TrainingUI.playCoach(this)">'

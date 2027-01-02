@@ -146,7 +146,7 @@
     });
     let length=0;for(let i=1;i<g.length;i++)length+=Math.hypot((g[i].lon-g[i-1].lon)*cos,g[i].lat-g[i-1].lat)*111195;
     const tag=Number(t.par);
-    return {ref,angle:(Math.atan2(y,x)/r+360)%360,keys,path,length:Math.round(length),...([3,4,5].includes(tag)?{tag}:{}),meters:Math.round(Math.sqrt(len2)*111195)};
+    return {...(w.shape?{shape:w.shape}:{}),ref,angle:(Math.atan2(y,x)/r+360)%360,keys,path,length:Math.round(length),...([3,4,5].includes(tag)?{tag}:{}),meters:Math.round(Math.sqrt(len2)*111195)};
   }
   // 군산CC 전주·익산의 티→핀 추정 방위각, 각 코스 1~9번 순서.
   // © OpenStreetMap contributors (ODbL). 지도 선과 대조 방법은 docs/gunsan-directions.md.
@@ -193,6 +193,8 @@
   // 지도에서 옮긴 실제 홀 모양. 다섯 골프장만 있고 나머지는 null.
   const shapeOf=(course,nine,hole)=>root.GolfLabHoleShapes?.get(short(course),short(course)==='군산'?gunsanKey(nine):fixedKey(nine),hole)||null;
   function courseLayout(json,plan={}){
+    // 예보 없이도 모아 둔 전국 지도로 홀 방향과 그림을 보여 준다
+    if(!json&&plan.course&&root.GolfLabMap?.ready()){const c=find(plan.course);if(c){json=root.GolfLabMap.elements(c);root.GolfLabMap.later(c)}}
     const nines=(plan.startHole||1)<=9?[plan.front,plan.back]:[plan.back,plan.front];
     return rawLayout(json,plan).map((h,i)=>{
       const shape=h&&shapeOf(plan.course,nines[Math.floor(i/9)]??'',i%9+1);
@@ -248,6 +250,7 @@
     }
     if([plan.front,plan.back].every(n=>fixedNine(plan.course,n)))return courseLayout(null,plan);
     const key=['holes',c.type,c.id,c.lat,c.lon].join('/');
+    await root.GolfLabMap?.picture(c);
     let raw=root.GolfLabMap?.elements(c)||cache.get(key);
     if(!raw){
       const region=(!c.id||c.type==='node')
