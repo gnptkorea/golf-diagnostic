@@ -266,7 +266,7 @@ const TrainingUI = (() => {
     if (!s) return "";
     if(s.sets===0)return '<p class="small spaced">시간이 짧으니 기본 동작만 천천히 확인해 보세요.</p>';
     const say = x => '<p class="body spaced">' + esc(x) + "</p>";
-    if (s.separate === "note") return say("적는 훈련이에요. 공을 치지 않고 집에서 해도 돼요.");
+    if (s.separate === "note") return say("멘탈 노트예요. 공을 치지 않고 집에서 종이나 휴대폰에 적으면 돼요.");
     if (s.separate) return say("골프장이나 스크린에서 하는 과제입니다. 훈련 시간과 따로 하세요.");
     return say("오늘 " + r.practice.task.minutes + "분 · " + s.text)
       + (s.sets < s.fullSets ? say("시간에 맞춰 " + s.fullSets + "세트를 " + s.sets + "세트로 줄였습니다.") : "")
@@ -289,7 +289,7 @@ const TrainingUI = (() => {
     const x = globalThis.GolfLabContent?.guides?.[r.drill.id] || {}, lessons = globalThis.GOLFLAB_LESSONS || {};
     const tier = r.audience === "선수" || D.eliteLevels.includes(r.level) || r.level === "78~79타" ? 2 : r.level === "80대" ? 1 : 0;
     const weak = isWeak(r), day = Math.floor(Date.parse(today + "T00:00:00Z") / 864e5);
-    const deepList = (x.deep || []).filter(g => lessons["심화 " + g.lecture]), basicList = (x.basic || []).filter(g => lessons[g.lecture] || lectureKeys.has(g.lecture));
+    const deepList = (x.deep || []).filter(g => lessons["심화 " + g.lecture]), basicList = (x.basic || []).filter(g => lessons[g.lecture]);
     const deep = deepList.length > 0 && (!basicList.length || tier === 2 || tier === 1 && !weak), list = deep ? deepList : basicList, g = list[day % (list.length || 1)] || {};
     const spare = basicList[day % (basicList.length || 1)] || {};
     return { deep, tier, weak, ...g, tip: (tier && g.pro) || g.tip || spare.tip || x.tip || r.drill.purpose, way: x.levels?.[tier] || "" };
@@ -312,14 +312,17 @@ const TrainingUI = (() => {
   }
   // 연습 자료는 라운드 수와 관계없이 볼 수 있습니다. 읽거나 영상을 열어도 훈련 선택·입력은 유지합니다.
   const libraryKinds = {class101: "강의 영상", deep: "심화편", episode: "짧은 영상", book: "교재", drill: "연습법"};
-  let libraryKind = "class101";
-  function openLibrary(kind = "class101") {
-    if (!Object.hasOwn(libraryKinds, kind) || kind === "deep" && !hasDeep()) return;
+  const kindOpen = k => k === "deep" ? hasDeep() : k === "class101" ? hasBasic() : true;
+  const firstKind = () => Object.keys(libraryKinds).find(kindOpen);
+  let libraryKind = "";
+  function openLibrary(kind = firstKind()) {
+    if (!Object.hasOwn(libraryKinds, kind) || !kindOpen(kind)) return;
     libraryKind = kind;
     navigate("training", "연습 자료");
     $("#kind-" + kind)?.focus({ preventScroll: true });
   }
   const hasDeep = () => Object.keys(globalThis.GOLFLAB_LESSONS || {}).some(k => k.startsWith("심화 "));
+  const hasBasic = () => Object.keys(globalThis.GOLFLAB_LESSONS || {}).some(k => /^\d/.test(k));
   function libraryLink() {
     if (pain || !globalThis.GolfLabContent?.catalogue) return "";
     return '<button class="library-shortcut" onclick="TrainingUI.openLibrary()">'
@@ -340,8 +343,7 @@ const TrainingUI = (() => {
     if(link?.endsWith(".mp4"))return playButton(key,label,deep);
     if(link)return '<div class="coach-lesson"><a class="coach-open" href="'+esc(link)+'" target="_blank" rel="noopener">'+playMark+'<span>'+esc(label)+'</span></a></div>';
     const name=D.class101.lectures[key];
-    if(deep||!name||!lectureKeys.has(key))return "";
-    return playButton(key,label,false);
+    return name&&!deep?'<p class="small spaced">이 영상은 준비하고 있어요.</p>':"";
   }
   function playButton(key,label,deep){
     return '<div class="coach-lesson"><button type="button" class="coach-open" data-lecture="'+key+'"'+(deep?' data-deep="1"':'')+' aria-expanded="false" onclick="TrainingUI.playCoach(this)">'
@@ -381,8 +383,7 @@ const TrainingUI = (() => {
     video.oncanplay=video.onplaying=()=>message("");
     video.onerror=()=>message("재생할 수 없어요. 연결을 확인하고 영상을 닫았다가 다시 열어 주세요.");
     stage.replaceChildren(video,info);
-    video.src=link?.endsWith(".mp4")?link:"lessons/"+key+".mp4";
-    video.play()?.catch(e=>{if(e.name==='NotAllowedError')message("화면의 재생 버튼을 눌러 주세요.")});
+    GolfLabMedia.url(link).then(src=>{if(!video.isConnected)return;video.src=src;return video.play()}).catch(e=>message(e?.name==='NotAllowedError'?"화면의 재생 버튼을 눌러 주세요.":"재생할 수 없어요. 연결을 확인하고 영상을 닫았다가 다시 열어 주세요."));
     const parent=button.closest('details');
     if(parent)parent.ontoggle=()=>{if(!parent.open&&button.getAttribute('aria-expanded')==='true')closeCoach()};
     video.scrollIntoView?.({block:"nearest"});
@@ -442,17 +443,18 @@ const TrainingUI = (() => {
     const all = D.drills.filter(d => d.kind === "N"), seen = d => history().filter(x => x.drillId === d.id && x.date < today).at(-1)?.date || "";
     const day = Math.floor(Date.parse(today + "T00:00:00Z") / 864e5);
     const d = all.map((x, i) => ({ x, at: (i - day % all.length + all.length) % all.length, seen: seen(x) })).sort((a, b) => a.seen < b.seen ? -1 : a.seen > b.seen ? 1 : a.at - b.at)[0]?.x;
-    return d ? card('<small>집에서 하는 적기 훈련</small><h3>' + esc(d.name) + '</h3><p class="body">' + esc(d.purpose) + '</p>' + btn("열어 보기", "TrainingUI.openDrill('" + d.id + "')", "full secondary"), "homework") : "";
+    return d ? card('<small>오늘의 멘탈 노트 · 집에서 3분</small><h3>' + esc(d.name) + '</h3><p class="body">' + esc(d.purpose) + '</p>' + btn("노트 쓰기", "TrainingUI.openDrill('" + d.id + "')", "full secondary"), "homework") : "";
   }
   function libraryView() {
     if (pain) return todayView();
     const C = globalThis.GolfLabContent;
     if (!C?.catalogue) return card('<p class="body">자료를 불러오지 못했어요. 화면을 새로고침해 주세요.</p>');
+    if (!libraryKind || !kindOpen(libraryKind)) libraryKind = firstKind();
     const groups = C.catalogue(D.drills);
     const headings = {episode:"짧은 레슨 영상", class101:"유충경 프로의 레슨", deep:"유충경 프로의 심화편", book:"교재에서 뽑은 연습 팁", drill:"따라 하는 연습법"};
-    const filters = Object.entries(libraryKinds).filter(([key]) => key !== "deep" || hasDeep()).map(([key,label]) =>
+    const filters = Object.entries(libraryKinds).filter(([key]) => kindOpen(key)).map(([key,label]) =>
       '<button type="button" id="kind-' + key + '" aria-pressed="' + (key === libraryKind) + '" onclick="TrainingUI.openLibrary(\'' + key + '\')">' + label + '</button>').join("");
-    const lessons = globalThis.GOLFLAB_LESSONS || {}, rows = groups[libraryKind].filter(x => x.type !== "deep" || lessons["심화 " + x.lecture]).filter(x => x.type !== "drill" || !drillArea || x.drills[0].area === drillArea);
+    const lessons = globalThis.GOLFLAB_LESSONS || {}, rows = groups[libraryKind].filter(x => x.type !== "deep" || lessons["심화 " + x.lecture]).filter(x => x.type !== "class101" || lessons[x.lecture]).filter(x => x.type !== "drill" || !drillArea || x.drills[0].area === drillArea);
     return '<section class="lesson-library"><div class="lesson-filters" role="group" aria-label="자료 종류">' + filters
       + '</div>' + (libraryKind === "drill" ? areaFilter() : "") + '<div class="between"><h2>' + headings[libraryKind] + '</h2><small>' + rows.length + (["episode","class101","deep"].includes(libraryKind) ? "편" : "개")
       + '</small></div><div class="lesson-list">' + rows.map(libraryItem).join("") + "</div></section>";
@@ -528,6 +530,6 @@ const TrainingUI = (() => {
     const show = (v, u) => v === null ? "—" : (Math.round(v * 10) / 10) + u;
     return section("다음 목표", '<div class="metric-grid goal-grid">' + T.analysisGoals(db.rounds, golfer()?.level ?? null, golfer()).map(x => '<div class="metric"><small>' + x.name + (x.name === "쓰리 퍼팅" ? " (줄이기)" : "") + "</small><strong>" + show(x.goal, x.unit) + '</strong><div class="tiny">' + (x.average === null ? "기록 없음" : "내 평균 " + show(x.average, x.unit)) + (x.source === "level" ? " · 해외 골퍼 평균" : "") + "</div></div>").join("") + '</div><p class="small spaced">파온과 쓰리 퍼팅은 라운드당 개수입니다. 목표는 분석 기간과 관계없이 최근 5라운드로 정하며, 3라운드부터 내 평균에 맞춰 올립니다.</p>', level() ? '<span class="tag">' + esc(level()) + "</span>" : "");
   }
-  function modeChanged() { practiceFocus="";taskIndex=0;swapIndex=-1;libraryKind = "class101"; areaPick = "자동"; drillPick = null;  answer = null; pain = false; form = null; yipsAnswers = Array(12).fill(null); reset(); }
-  return { needsStart, startView, setDetail, setFeel, saveDetail, keepEntry, restoreEntry, startFocus, chooseTask, changeTime, coachPlayer, playCoach, libraryLink, openLibrary, libraryView, toggleLesson, taskInfo, pendingId, roundAdded, dueLink, alternatives, openDrill, stepSuccess, registerCard, registerForm, openRegister, setGender, setTee, setScore, setDifficulty, addRound, saveRegister, chooseLevel, start, setArea, setAnswer, setPain, retest, setSuccess, saveResult, goHarder, todayView, setYips, saveYips, startYips, yipsView, goalsView, modeChanged, tees: () => Object.keys(D.registration.tees[golfer()?.gender ?? "남자"]), defaultTee: () => golfer()?.tee ?? "화이트", setDrillArea };
+  function modeChanged() { practiceFocus="";taskIndex=0;swapIndex=-1;libraryKind = ""; areaPick = "자동"; drillPick = null;  answer = null; pain = false; form = null; yipsAnswers = Array(12).fill(null); reset(); }
+  return { playerLevel: level, needsStart, startView, setDetail, setFeel, saveDetail, keepEntry, restoreEntry, startFocus, chooseTask, changeTime, coachPlayer, playCoach, libraryLink, openLibrary, libraryView, toggleLesson, taskInfo, pendingId, roundAdded, dueLink, alternatives, openDrill, stepSuccess, registerCard, registerForm, openRegister, setGender, setTee, setScore, setDifficulty, addRound, saveRegister, chooseLevel, start, setArea, setAnswer, setPain, retest, setSuccess, saveResult, goHarder, todayView, setYips, saveYips, startYips, yipsView, goalsView, modeChanged, tees: () => Object.keys(D.registration.tees[golfer()?.gender ?? "남자"]), defaultTee: () => golfer()?.tee ?? "화이트", setDrillArea };
 })();

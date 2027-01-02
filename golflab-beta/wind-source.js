@@ -248,7 +248,7 @@
     }
     if([plan.front,plan.back].every(n=>fixedNine(plan.course,n)))return courseLayout(null,plan);
     const key=['holes',c.type,c.id,c.lat,c.lon].join('/');
-    let raw=cache.get(key);
+    let raw=root.GolfLabMap?.elements(c)||cache.get(key);
     if(!raw){
       const region=(!c.id||c.type==='node')
         ?'way[golf=hole](around:3000,'+c.lat+','+c.lon+');'
@@ -334,5 +334,5 @@
     return (await layoutFor(c,plan)).map(h=>h?.length?{length:h.length,tag:h.tag}:null);
   }
   const place=course=>{const c=find(course);return c?{lat:c.lat,lon:c.lon}:null};
-  root.GolfLabWindSource={holeInfo,forecast,compare,place,supports,ready,search,lookup,find,parseCourses,parseHoles,courseLayout};
+  root.GolfLabWindSource={useMap:list=>{useList(list)},holeInfo,forecast,compare,place,supports,ready,search,lookup,find,parseCourses,parseHoles,courseLayout};
 })(globalThis);

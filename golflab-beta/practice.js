@@ -72,6 +72,8 @@ function practicePlan10(rounds, minutes, level, focus, history, preferred) {
     if(tasks[0]?.key===x.key || (distance && x.key==='putting'))continue;
     push(x.key,count?x.label+' · '+x.value.toFixed(1)+'타':x.label,x.value);
   }
+  const tested=preferred?null:GolfLabTest.weak().find(x=>!tasks.some(t=>t.key===x.t.key));
+  if(tested)push(tested.t.key,'실력 테스트 '+tested.t.name+' '+tested.last.success+'/'+tested.last.tries+'개',.6*first);
   if(surge)push('tension','시작 세 홀 긴장 풀기',.4*first);
   if(levels.length)push(levels[0].key,({confidence:'자신감',focus:'집중',tension:'긴장 조절'})[levels[0].key]+' · 평균 '+levels[0].avg.toFixed(1)+'점',.35*first);
   if(missed.length>=5 && missed.filter(x=>x.strokes<=x.par).length*2<missed.length)push('short','그린 주변에서 파 지키기',.3*first);

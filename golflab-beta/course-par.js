@@ -41,8 +41,8 @@ const tried=new Map();
 async function load(d){
   if(!d.course||course(d.course).length<2)return false;
   const sign=[id(d,0),id(d,1)].join("/");
-  if(Date.now()-(tried.get(sign)||0)<60000)return false;
-  tried.set(sign,Date.now());
+  const fresh=root.GolfLabMap?.ready()?'m':'';if(Date.now()-(tried.get(sign+fresh)||0)<60000)return false;
+  tried.set(sign+fresh,Date.now());
   const before=JSON.stringify([store[id(d,0)],store[id(d,1)]]),plan={course:d.course,front:d.front||"1~9홀",back:d.back||"10~18홀",startHole:d.startHole||1};
   await Promise.allSettled([
     root.GolfLabCloud?.coursePars?.(course(d.course)).then(rows=>{for(const r of rows||[])if(valid(r.par)){const k=course(d.course)+"|"+r.nine;store[k]={...store[k],shared:r.par}}}),

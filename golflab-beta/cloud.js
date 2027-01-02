@@ -90,7 +90,7 @@ function loginView(message=""){
     await open(data.session.user);
   };
 }
-const PRIVACY='<details><summary>개인정보 수집·이용 안내 보기</summary><div class="small"><p><b>받는 곳</b> GNPT Korea</p><p><b>쓰는 목적</b> 로그인, 라운드와 훈련 기록 보관, 기록 분석과 연습 추천, 베타 시험 문의 답변</p><p><b>받는 항목</b> 이메일, 비밀번호(알아볼 수 없게 바꿔 보관), 만 14세 미만 여부, 앱에 적은 라운드·훈련·클럽·바람 기록</p><p><b>보관 기간</b> 탈퇴를 요청하거나 베타 시험이 끝날 때까지. 그 뒤 지웁니다.</p><p><b>보관을 맡긴 곳</b> Supabase (서울에 있는 서버)</p><p>동의하지 않아도 되지만, 그러면 가입할 수 없습니다. 마음 기록은 가입한 뒤 따로 선택합니다.</p></div></details>';
+const PRIVACY='<details><summary>개인정보 수집·이용 안내 보기</summary><div class="small"><p><b>받는 곳</b> GNPT Korea</p><p><b>쓰는 목적</b> 로그인, 라운드와 훈련 기록 보관, 기록 분석과 연습 추천, 이름을 뺀 통계로 골퍼 경기력 연구와 앱 개선, 베타 시험 문의 답변</p><p><b>받는 항목</b> 이메일, 비밀번호(알아볼 수 없게 바꿔 보관), 만 14세 미만 여부, 앱에 적은 라운드·훈련·클럽·바람 기록</p><p><b>보관 기간</b> 탈퇴를 요청하거나 베타 시험이 끝날 때까지. 그 뒤 지웁니다.</p><p><b>보관을 맡긴 곳</b> Supabase (서울에 있는 서버)</p><p>동의하지 않아도 되지만, 그러면 가입할 수 없습니다. 마음 기록은 가입한 뒤 따로 선택합니다.</p></div></details>';
 // account가 있으면 이미 로그인한 사람이라 참가 확인만 받는다
 function joinView(account){
   $("#app").innerHTML='<main class="login"><h1>'+(account?"참가 확인":"가입하기")+'</h1><p>'+(account?esc(account.email)+" 계정에 참가 코드를 한 번만 적어 주세요.":"받으신 참가 코드로 가입할 수 있습니다.")+'</p><form id="join">'
@@ -133,7 +133,7 @@ async function open(u){
   else if(!await sync()){ // 처음 쓰는 기기에서는 서버 기록을 확인하기 전에 빈 기록으로 시작하지 않는다
     user=null;loginView("서버에서 기록을 가져오지 못했습니다. 연결을 확인하고 다시 로그인해 주세요.");return;
   }
-  const s=document.createElement("script");s.src="app.js?v=01021530";document.body.appendChild(s);
+  const s=document.createElement("script");s.src="app.js?v=01021540";document.body.appendChild(s);
 }
 async function start(){
   const last=get(LAST);
@@ -146,6 +146,7 @@ function panel(){
   const m=meta();
   return '<div class="card spaced"><h3>내 계정</h3><p>'+esc(user.email)+'</p><p class="small" id="cloud-status" role="status">'+status()+'</p><button class="btn full secondary" onclick="GolfLabCloud.sync()">지금 저장</button>'
   +'<label class="cloud-check"><input type="checkbox" '+(m.mind?"checked":"")+' onchange="GolfLabCloud.consent(this)"><span><strong>마음 기록도 서버에 보관 (선택)</strong><br><span class="small">긍정 회상 카드, 입스 점검, 라운드의 집중·긴장·자신감 점수입니다. 켜지 않으면 이 기기에만 남습니다. 끄면 서버에서 지웁니다.</span></span></label>'
+  +(root.GolfLabMedia.isAdmin()?'<div class="spaced"><button class="btn full secondary" onclick="openModal(\'upload\')">관리자 · 지도, 영상, 음성</button></div>':'')
   +'<details class="spaced"><summary>비밀번호 바꾸기</summary><div class="cloud-form"><input id="new-password" type="password" autocomplete="new-password" minlength="8" aria-label="새 비밀번호" placeholder="새 비밀번호 8자 이상"><button class="btn full secondary" onclick="GolfLabCloud.password()">바꾸기</button></div></details>'
   +'<div class="spaced" id="logout"><button class="btn full secondary" onclick="GolfLabCloud.logout()">로그아웃</button></div></div>';
 }
@@ -178,6 +179,7 @@ async function logout(force){
 function attach(a){
   app=a;seen=M.copy(a.current());
   sync();
+  root.GolfLabMedia.load(sb).then(ok=>{if(ok&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||""))a.rerender()}).catch(()=>{});
   addEventListener("online",sync);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"||dirty())sync()});
   setInterval(()=>{if(document.visibilityState==="visible")sync()},120000);
